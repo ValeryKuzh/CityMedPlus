@@ -1,0 +1,15 @@
+# Общий шаблон PostgreSQL для баз микросервисов. Подключается через extends:
+#   doctor-db:
+#     extends: { file: ../docker/postgres.yaml, service: postgres }
+# Имя БД, пользователь, пароль и том задаёт сам сервис.
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    healthcheck:
+      # $$ — переменная окружения внутри контейнера, а не подстановка compose
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10

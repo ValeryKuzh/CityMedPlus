@@ -1,130 +1,21 @@
-﻿# CityMedPlus — базовое описание сервисов (общее для разработки и продакшена).
+﻿# CityMedPlus — точка входа docker compose. Каждый микросервис описан в своей папке
+# (<Сервис>/docker-compose.yaml) со своими секретами (<Сервис>/.env).
 #
 #   Разработка:  docker compose up -d --build
 #                (автоматически добавляется docker-compose.override.yaml: порты, Development, демо-данные)
 #   Продакшен:   docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d
 #
-# Переменные ${...} — из файла .env рядом с этим файлом (шаблон: .env.example). Подробнее — README.md.
+# Переменные:
+#   .env            — общие для окружения: порты на хосте, REGISTRY, IMAGE_TAG, JWT_SIGNING_KEY, CORS
+#   <Сервис>/.env   — секреты сервиса (БД и т.п.)
+# Шаблоны — .env.example рядом с каждым .env. Подробнее — README.md.
 #
-# Порядок старта каждого сервиса: БД (healthy) → migrator (применяет миграции и завершается) → API.
+# Новый микросервис: папка по образцу Doctor/ и строка в include.
 
 name: citymedplus
 
-# ------------------------------------------------------------------ шаблоны
-
-x-postgres: &postgres
-  image: postgres:15-alpine
-  restart: unless-stopped
-  networks: [ backend ]
-  healthcheck:
-    # $$ — переменная окружения внутри контейнера, а не подстановка compose
-    test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
-    interval: 5s
-    timeout: 5s
-    retries: 10
-
-x-migrator: &migrator
-  restart: "no"
-  networks: [ backend ]
-
-x-api: &api
-  restart: unless-stopped
-  networks: [ backend ]
-
-# Общие переменные всех API. Issuer и Audience JWT — значения по умолчанию из Shared.Web JwtOptions.
-x-api-environment: &api-environment
-  Jwt__SigningKey: ${JWT_SIGNING_KEY:?задайте JWT_SIGNING_KEY в .env}
-  CorsSettings__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-https://citymedplus.by}
-  # Миграции применяет отдельный контейнер *-migrator
-  Database__ApplyMigrationsOnStartup: "false"
-
-services:
-  # ================================================================== Doctor
-  doctor-db:
-    container_name: doctor_postgres_db
-    <<: *postgres
-    environment:
-      POSTGRES_DB: ${DOCTOR_DB_NAME:?задайте DOCTOR_DB_NAME в .env}
-      POSTGRES_USER: ${DOCTOR_DB_USER:?задайте DOCTOR_DB_USER в .env}
-      POSTGRES_PASSWORD: ${DOCTOR_DB_PASSWORD:?задайте DOCTOR_DB_PASSWORD в .env}
-    volumes:
-      - doctor_postgres_data:/var/lib/postgresql/data
-
-  doctor-migrator:
-    container_name: doctor_migrator
-    <<: *migrator
-    image: ${REGISTRY:-citymedplus}/doctor-migrator:${IMAGE_TAG:-latest}
-    build:
-      context: .
-      dockerfile: Doctor/Doctor.API/Dockerfile
-      target: migrator
-    environment:
-      ConnectionStrings__DoctorDb: &doctor-db-connection Host=doctor-db;Port=5432;Database=${DOCTOR_DB_NAME};Username=${DOCTOR_DB_USER};Password=${DOCTOR_DB_PASSWORD}
-    depends_on:
-      doctor-db:
-        condition: service_healthy
-
-  doctor-api:
-    container_name: doctor_api
-    <<: *api
-    image: ${REGISTRY:-citymedplus}/doctor-api:${IMAGE_TAG:-latest}
-    build:
-      context: .
-      dockerfile: Doctor/Doctor.API/Dockerfile
-      target: api
-    environment:
-      <<: *api-environment
-      ConnectionStrings__DoctorDb: *doctor-db-connection
-    depends_on:
-      doctor-migrator:
-        condition: service_completed_successfully
-
-  # ================================================================ Identity
-  identity-db:
-    container_name: identity_postgres_db
-    <<: *postgres
-    environment:
-      POSTGRES_DB: ${IDENTITY_DB_NAME:?задайте IDENTITY_DB_NAME в .env}
-      POSTGRES_USER: ${IDENTITY_DB_USER:?задайте IDENTITY_DB_USER в .env}
-      POSTGRES_PASSWORD: ${IDENTITY_DB_PASSWORD:?задайте IDENTITY_DB_PASSWORD в .env}
-    volumes:
-      - identity_postgres_data:/var/lib/postgresql/data
-
-  identity-migrator:
-    container_name: identity_migrator
-    <<: *migrator
-    image: ${REGISTRY:-citymedplus}/identity-migrator:${IMAGE_TAG:-latest}
-    build:
-      context: .
-      dockerfile: Identity/Identity.API/Dockerfile
-      target: migrator
-    environment:
-      ConnectionStrings__IdentityDb: &identity-db-connection Host=identity-db;Port=5432;Database=${IDENTITY_DB_NAME};Username=${IDENTITY_DB_USER};Password=${IDENTITY_DB_PASSWORD}
-    depends_on:
-      identity-db:
-        condition: service_healthy
-
-  identity-api:
-    container_name: identity_api
-    <<: *api
-    image: ${REGISTRY:-citymedplus}/identity-api:${IMAGE_TAG:-latest}
-    build:
-      context: .
-      dockerfile: Identity/Identity.API/Dockerfile
-      target: api
-    environment:
-      <<: *api-environment
-      ConnectionStrings__IdentityDb: *identity-db-connection
-      # Первый администратор — создаётся, только если пользователей ещё нет
-      Identity__BootstrapAdministrator__Email: ${IDENTITY_ADMIN_EMAIL:?задайте IDENTITY_ADMIN_EMAIL в .env}
-      Identity__BootstrapAdministrator__Password: ${IDENTITY_ADMIN_PASSWORD:?задайте IDENTITY_ADMIN_PASSWORD в .env}
-    depends_on:
-      identity-migrator:
-        condition: service_completed_successfully
-
-networks:
-  backend:
-
-volumes:
-  doctor_postgres_data:
-  identity_postgres_data:
+include:
+  - path: Doctor/docker-compose.yaml
+    env_file: [ .env, Doctor/.env ]
+  - path: Identity/docker-compose.yaml
+    env_file: [ .env, Identity/.env ]

@@ -1,0 +1,52 @@
+# Микросервис врачей: БД → migrator (миграции, затем выход) → API.
+# Подключается из корневого docker-compose.yaml (include). Переменные ${...}:
+#   Doctor/.env — секреты этого сервиса (DB_*), шаблон: Doctor/.env.example
+#   .env в корне — общие для окружения (JWT_SIGNING_KEY, CORS_ALLOWED_ORIGINS, REGISTRY, IMAGE_TAG)
+
+services:
+  doctor-db:
+    extends:
+      file: ../docker/postgres.yaml
+      service: postgres
+    container_name: doctor_postgres_db
+    environment:
+      POSTGRES_DB: ${DB_NAME:?задайте DB_NAME в Doctor/.env}
+      POSTGRES_USER: ${DB_USER:?задайте DB_USER в Doctor/.env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?задайте DB_PASSWORD в Doctor/.env}
+    volumes:
+      - doctor_postgres_data:/var/lib/postgresql/data
+
+  doctor-migrator:
+    container_name: doctor_migrator
+    image: ${REGISTRY:-citymedplus}/doctor-migrator:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: Doctor/Doctor.API/Dockerfile
+      target: migrator
+    restart: "no"
+    environment:
+      ConnectionStrings__DoctorDb: &connection-string Host=doctor-db;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}
+    depends_on:
+      doctor-db:
+        condition: service_healthy
+
+  doctor-api:
+    container_name: doctor_api
+    image: ${REGISTRY:-citymedplus}/doctor-api:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: Doctor/Doctor.API/Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__DoctorDb: *connection-string
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?задайте JWT_SIGNING_KEY в .env}
+      CorsSettings__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-https://citymedplus.by}
+      # Миграции применяет doctor-migrator
+      Database__ApplyMigrationsOnStartup: "false"
+    depends_on:
+      doctor-migrator:
+        condition: service_completed_successfully
+
+volumes:
+  doctor_postgres_data:

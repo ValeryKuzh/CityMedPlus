@@ -12,21 +12,35 @@
 ## Первый запуск
 
 ```bash
-cp .env.example .env     # задать пароли БД, JWT_SIGNING_KEY (openssl rand -base64 48), пароль администратора
+cp .env.example .env                    # общее: JWT_SIGNING_KEY (openssl rand -base64 48), порты, CORS
+cp Doctor/.env.example Doctor/.env      # пароль БД врачей
+cp Identity/.env.example Identity/.env  # пароль БД Identity, email и пароль первого администратора
 docker compose up -d --build
 ```
 
-Первый администратор (`IDENTITY_ADMIN_EMAIL` / `IDENTITY_ADMIN_PASSWORD` из `.env`) создаётся автоматически,
+Первый администратор (`ADMIN_EMAIL` / `ADMIN_PASSWORD` из `Identity/.env`) создаётся автоматически,
 если в Identity ещё нет пользователей. После входа смените пароль: `POST /api/auth/change-password`.
 
 ## Docker: как устроено
 
 ```
-docker-compose.yaml           общее описание сервисов (и для разработки, и для продакшена)
+docker-compose.yaml           точка входа: include сервисов (каждый со своим .env)
 docker-compose.override.yaml  разработка — подключается автоматически: порты, Development, демо-данные, CORS localhost
 docker-compose.prod.yaml      продакшен — подключается явно: только 127.0.0.1, JSON-логи, работа за обратным прокси
+docker/postgres.yaml          общий шаблон PostgreSQL (extends)
+.env                          общее для окружения: порты на хосте, REGISTRY, IMAGE_TAG, JWT_SIGNING_KEY, CORS
+
+<Сервис>/docker-compose.yaml       БД, migrator и API сервиса
+<Сервис>/.env                      секреты сервиса (DB_NAME, DB_USER, DB_PASSWORD, ...)
 <Сервис>/<Сервис>.API/Dockerfile   образы сервиса: цель api (по умолчанию) и migrator
 ```
+
+Переменные `${...}` в `<Сервис>/docker-compose.yaml` берутся из корневого `.env` и `<Сервис>/.env`;
+у каждого сервиса своя область видимости, поэтому имена вроде `DB_PASSWORD` не пересекаются.
+Переменные окружения оболочки имеют приоритет (`DOCTOR_API_PORT=5010 docker compose up -d`).
+
+Новый микросервис: папка по образцу `Doctor/` (Dockerfile, `docker-compose.yaml`, `.env.example`)
+и строка в `include` корневого `docker-compose.yaml`; порты — в `docker-compose.override.yaml` и `docker-compose.prod.yaml`.
 
 Каждый сервис стартует так: **БД (healthy) → migrator → API**. Migrator — EF Core bundle: применяет
 недостающие миграции и завершается с кодом 0; при ошибке миграции API не запускается.
@@ -73,7 +87,7 @@ dotnet ef migrations add <Название>
 REGISTRY=registry.example.com/citymedplus IMAGE_TAG=1.0.0 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml build
 REGISTRY=registry.example.com/citymedplus IMAGE_TAG=1.0.0 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml push
 
-# 2. На сервере: .env с боевыми секретами (те же REGISTRY и IMAGE_TAG), затем
+# 2. На сервере: .env, Doctor/.env, Identity/.env с боевыми секретами (в .env те же REGISTRY и IMAGE_TAG), затем
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml pull
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d
 ```

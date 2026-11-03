@@ -1,0 +1,55 @@
+# Identity-сервис: БД → migrator (миграции, затем выход) → API.
+# Подключается из корневого docker-compose.yaml (include). Переменные ${...}:
+#   Identity/.env — секреты этого сервиса (DB_*, ADMIN_*), шаблон: Identity/.env.example
+#   .env в корне — общие для окружения (JWT_SIGNING_KEY, CORS_ALLOWED_ORIGINS, REGISTRY, IMAGE_TAG)
+
+services:
+  identity-db:
+    extends:
+      file: ../docker/postgres.yaml
+      service: postgres
+    container_name: identity_postgres_db
+    environment:
+      POSTGRES_DB: ${DB_NAME:?задайте DB_NAME в Identity/.env}
+      POSTGRES_USER: ${DB_USER:?задайте DB_USER в Identity/.env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?задайте DB_PASSWORD в Identity/.env}
+    volumes:
+      - identity_postgres_data:/var/lib/postgresql/data
+
+  identity-migrator:
+    container_name: identity_migrator
+    image: ${REGISTRY:-citymedplus}/identity-migrator:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: Identity/Identity.API/Dockerfile
+      target: migrator
+    restart: "no"
+    environment:
+      ConnectionStrings__IdentityDb: &connection-string Host=identity-db;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}
+    depends_on:
+      identity-db:
+        condition: service_healthy
+
+  identity-api:
+    container_name: identity_api
+    image: ${REGISTRY:-citymedplus}/identity-api:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: Identity/Identity.API/Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__IdentityDb: *connection-string
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?задайте JWT_SIGNING_KEY в .env}
+      CorsSettings__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-https://citymedplus.by}
+      # Миграции применяет identity-migrator
+      Database__ApplyMigrationsOnStartup: "false"
+      # Первый администратор — создаётся, только если пользователей ещё нет
+      Identity__BootstrapAdministrator__Email: ${ADMIN_EMAIL:?задайте ADMIN_EMAIL в Identity/.env}
+      Identity__BootstrapAdministrator__Password: ${ADMIN_PASSWORD:?задайте ADMIN_PASSWORD в Identity/.env}
+    depends_on:
+      identity-migrator:
+        condition: service_completed_successfully
+
+volumes:
+  identity_postgres_data:

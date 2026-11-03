@@ -1,6 +1,10 @@
 # =============================================================================
 #  CityMedPlus — корневой .gitignore (монорепозиторий: .NET backend + Vite/React frontend)
 #
+#  Здесь: общие правила для всего репозитория (секреты, IDE, ОС, логи) + .NET backend.
+#  Правила фронтенда (Node/Vite) — в frontend/.gitignore.
+#  Правила корневого файла действуют и внутри frontend/, повторять их там не нужно.
+#
 #  Принцип: в репозиторий попадают ТОЛЬКО исходный код проекта и его настройки,
 #  не содержащие секретов. Игнорируется всё остальное:
 #    * любые файлы IDE и редакторов (Rider, Visual Studio, VS Code, Fleet, ...) — без исключений
@@ -10,7 +14,6 @@
 #
 #  ВАЖНО — НЕ игнорировать:
 #    * EF Core миграции (**/Migrations/*.cs, *ModelSnapshot.cs) — это исходный код схемы БД
-#    * package-lock.json — фиксирует версии зависимостей у всей команды
 #    * *.sln, *.csproj, Directory.*.props, global.json, Dockerfile, docker-compose.yaml
 #    * appsettings.json и шаблоны *.example(.json) — настройки без секретов
 #    * Properties/launchSettings.json — профили запуска `dotnet run` (не IDE-файл)
@@ -113,45 +116,6 @@ coverage*.info
 *.dotTrace
 *.dtps
 *.dmp
-
-
-# -----------------------------------------------------------------------------
-#  Frontend (Node.js / Vite / React / TypeScript)
-# -----------------------------------------------------------------------------
-# Зависимости — восстанавливаются `npm ci`
-node_modules/
-jspm_packages/
-.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-
-# Сборка
-dist/
-dist-ssr/
-.vite/
-.turbo/
-.parcel-cache/
-*.tsbuildinfo
-storybook-static/
-
-# Кэши линтеров и форматтеров
-.eslintcache
-.stylelintcache
-.prettiercache
-.cache/
-
-# Логи пакетных менеджеров
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# Личные переопределения Vite и прочие *.local
-*.local
 
 
 # -----------------------------------------------------------------------------

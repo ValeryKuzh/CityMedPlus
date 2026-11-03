@@ -1,0 +1,39 @@
+﻿**/.dockerignore
+**/.env
+**/.git
+**/.gitignore
+**/.project
+**/.settings
+**/.toolstarget
+**/.vs
+**/.vscode
+**/.idea
+**/*.*proj.user
+**/*.dbmdl
+**/*.jfm
+**/azds.yaml
+**/bin
+**/charts
+**/docker-compose*
+**/Dockerfile*
+**/node_modules
+**/npm-debug.log
+**/obj
+**/secrets.dev.yaml
+**/values.dev.yaml
+LICENSE
+README.md
+# --- Секреты: не должны попадать в образ (Dockerfile делает COPY . .) ---
+**/.env.*
+**/*.env
+**/appsettings.*.json
+!**/appsettings.json
+**/secrets*.json
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
+
+# --- Фронтенд не нужен для сборки бэкенда ---
+# (у фронта будет свой Dockerfile с контекстом ./frontend и своим .dockerignore)
+frontend/

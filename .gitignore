@@ -1,0 +1,268 @@
+# =============================================================================
+#  CityMedPlus — корневой .gitignore (монорепозиторий: .NET backend + Vite/React frontend)
+#
+#  Принцип: в репозиторий попадают ТОЛЬКО исходный код проекта и его настройки,
+#  не содержащие секретов. Игнорируется всё остальное:
+#    * любые файлы IDE и редакторов (Rider, Visual Studio, VS Code, Fleet, ...) — без исключений
+#    * результаты сборки и зависимости (восстанавливаются dotnet restore / npm ci)
+#    * файлы ОС, логи, временные файлы
+#    * всё, что содержит пароли, ключи, строки подключения
+#
+#  ВАЖНО — НЕ игнорировать:
+#    * EF Core миграции (**/Migrations/*.cs, *ModelSnapshot.cs) — это исходный код схемы БД
+#    * package-lock.json — фиксирует версии зависимостей у всей команды
+#    * *.sln, *.csproj, Directory.*.props, global.json, Dockerfile, docker-compose.yaml
+#    * appsettings.json и шаблоны *.example(.json) — настройки без секретов
+#    * Properties/launchSettings.json — профили запуска `dotnet run` (не IDE-файл)
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+#  Секреты и локальная конфигурация
+# -----------------------------------------------------------------------------
+# Файлы окружения с реальными паролями/ключами (шаблоны *.example — коммитим)
+.env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+!*.env.example
+
+# Настройки ASP.NET Core с секретами (строки подключения, пароли).
+# В git коммитится только шаблон appsettings.Development.example.json —
+# каждый разработчик копирует его в appsettings.Development.json у себя.
+appsettings.Development.json
+appsettings.Staging.json
+appsettings.Production.json
+appsettings.*.local.json
+appsettings.Local.json
+secrets.json
+secrets.*.json
+secrets.dev.yaml
+values.dev.yaml
+
+# Сертификаты и приватные ключи
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Переопределения docker-compose под конкретную машину
+docker-compose.override.yml
+docker-compose.override.yaml
+docker-compose.*.local.yml
+docker-compose.*.local.yaml
+
+
+# -----------------------------------------------------------------------------
+#  .NET — результаты сборки (восстанавливаются `dotnet build`)
+# -----------------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Aa][Rr][Mm]64/
+artifacts/
+publish/
+out/
+
+# Символы отладки и служебные файлы сборки
+*.pdb
+*.mdb
+*.ilk
+*.ipdb
+*.iobj
+*.tlog
+*.pidb
+*.svclog
+*.binlog
+*.tmp_proj
+*_wpftmp.csproj
+
+# EF Core migration bundle (собирается `dotnet ef migrations bundle`)
+efbundle
+efbundle.exe
+
+# NuGet — пакеты восстанавливаются `dotnet restore`
+*.nupkg
+*.snupkg
+.nuget/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+
+# Результаты тестов и покрытия
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# Профилировщики и дампы
+*.psess
+*.vsp
+*.vspx
+*.dotCover
+*.dotTrace
+*.dtps
+*.dmp
+
+
+# -----------------------------------------------------------------------------
+#  Frontend (Node.js / Vite / React / TypeScript)
+# -----------------------------------------------------------------------------
+# Зависимости — восстанавливаются `npm ci`
+node_modules/
+jspm_packages/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+
+# Сборка
+dist/
+dist-ssr/
+.vite/
+.turbo/
+.parcel-cache/
+*.tsbuildinfo
+storybook-static/
+
+# Кэши линтеров и форматтеров
+.eslintcache
+.stylelintcache
+.prettiercache
+.cache/
+
+# Логи пакетных менеджеров
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Личные переопределения Vite и прочие *.local
+*.local
+
+
+# -----------------------------------------------------------------------------
+#  IDE и редакторы
+# -----------------------------------------------------------------------------
+# Все файлы IDE игнорируются полностью, без исключений.
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.userprefs
+*.rsuser
+*.sln.docstates
+*.vspscc
+*.vssscc
+
+# JetBrains Rider / WebStorm / IntelliJ / Fleet / ReSharper
+.idea/
+.fleet/
+.run/
+*.iml
+*.ipr
+*.iws
+*.DotSettings
+*.DotSettings.user
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+# VS Code / Cursor / Windsurf
+.vscode/
+.cursor/
+.windsurf/
+*.code-workspace
+.history/
+
+# Eclipse / NetBeans / прочие
+.project
+.classpath
+.settings/
+nbproject/
+
+# Vim / Emacs / Sublime / Nano
+*.sw?
+*~
+\#*\#
+.\#*
+*.sublime-project
+*.sublime-workspace
+*.save
+
+
+# -----------------------------------------------------------------------------
+#  Операционные системы
+# -----------------------------------------------------------------------------
+# Windows
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# Linux
+.directory
+.Trash-*
+.nfs*
+
+
+# -----------------------------------------------------------------------------
+#  Логи, временные файлы, остатки merge/patch
+# -----------------------------------------------------------------------------
+*.log
+[Ll]ogs/
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+tmp/
+temp/
+
+
+# -----------------------------------------------------------------------------
+#  Локальные данные БД и Docker-тома (если монтируются в папку проекта)
+# -----------------------------------------------------------------------------
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+pgdata/
+postgres-data/
+.docker-data/
+
+
+# -----------------------------------------------------------------------------
+#  AI-ассистенты и прочие инструменты разработчика
+# -----------------------------------------------------------------------------
+.claude/
+CLAUDE.local.md
+.aider*
+.continue/
+.copilot/

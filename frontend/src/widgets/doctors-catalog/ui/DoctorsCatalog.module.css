@@ -1,0 +1,27 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    width: 100%;
+}
+
+.statusMessage {
+    text-align: center;
+    padding: 40px;
+    font-size: 16px;
+    color: #64748b;
+}
+
+.errorMessage {
+    text-align: center;
+    padding: 40px;
+    font-size: 16px;
+    color: #ef4444;
+}

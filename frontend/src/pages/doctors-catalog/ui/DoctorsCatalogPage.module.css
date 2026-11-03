@@ -1,0 +1,14 @@
+.page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 16px;
+    width: 100%;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin-bottom: 24px;
+}

@@ -1,0 +1,41 @@
+﻿services:
+  doctor.db:
+    image: postgres:15-alpine
+    container_name: doctor_postgres_db
+    restart: unless-stopped
+    env_file:
+      - "Doctor/Doctor.API/.env"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - doctor_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  doctor.api:
+    image: doctor.api
+    container_name: doctor_api
+    build:
+      context: .
+      dockerfile: Doctor/Doctor.API/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - "Doctor/Doctor.API/.env"
+    ports:
+      - "5001:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DoctorDb=Host=doctor.db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    depends_on:
+      doctor.db:
+        condition: service_healthy
+
+volumes:
+  doctor_postgres_data:

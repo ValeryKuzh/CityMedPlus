@@ -1,0 +1,75 @@
+.card {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    background: #ffffff;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    /* Плавный переход для всех свойств анимации */
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Центрируем содержимое карточки */
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Эффект всплытия и подсветки при наведении */
+.card:hover {
+    transform: translateY(-8px); /* Карточка «всплывает» вверх */
+    box-shadow: 0 20px 25px -5px rgba(2, 132, 199, 0.15), 0 10px 10px -5px rgba(2, 132, 199, 0.04); /* Мягкая голубоватая подсветка тени */
+    border-color: #38bdf8; /* Подсвечиваем рамку */
+}
+
+/* Контейнер для PNG фото (делаем его пошире для красивой посадки) */
+.avatarWrapper {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); /* Легкий градиентный фон под PNG */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+/* При наведении на карточку можно чуть увеличить фото для динамики */
+.card:hover .avatarWrapper {
+    transform: scale(1.05);
+}
+
+.avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Чтобы PNG-картинка не обрезалась, а вписывалась целиком */
+}
+
+.noPhoto {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+/* Плашка с ФИО и должностью внизу */
+.infoContainer {
+    width: 100%;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 12px;
+    margin-top: auto; /* Прижимает плашку к низу, если карточки разной высоты */
+}
+
+.name {
+    margin: 0 0 4px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.position {
+    margin: 0;
+    color: #0284c7;
+    font-weight: 500;
+    font-size: 13px;
+}

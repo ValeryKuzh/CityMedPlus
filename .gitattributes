@@ -1,0 +1,21 @@
+# Единые окончания строк для всех ОС: в репозитории и в рабочей копии — LF.
+* text=auto eol=lf
+
+# Файлы Visual Studio, которым нужен CRLF
+*.sln     text eol=crlf
+*.cmd     text eol=crlf
+*.bat     text eol=crlf
+*.ps1     text eol=crlf
+
+# Бинарные файлы — без преобразований и текстовых диффов
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary
+*.pdf  binary
+*.zip  binary

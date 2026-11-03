@@ -1,0 +1,1 @@
+export { MainPage } from "@/pages/main/ui/MainPage";

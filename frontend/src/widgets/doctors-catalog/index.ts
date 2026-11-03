@@ -1,0 +1,1 @@
+export { DoctorsCatalog } from './ui/DoctorsCatalog';

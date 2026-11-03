@@ -1,0 +1,32 @@
+# Настройки для разработки. Docker Compose подключает этот файл автоматически
+# к docker-compose.yaml при обычном `docker compose ...` (без -f).
+#
+#   docker compose up -d --build                    — всё в контейнерах
+#   docker compose up -d doctor-db identity-db      — только БД; сервисы запускаются из IDE (dotnet run)
+
+x-dev-api-environment: &dev-api-environment
+  ASPNETCORE_ENVIRONMENT: Development
+  CorsSettings__AllowedOrigins: http://localhost:3000;http://127.0.0.1:3000
+
+services:
+  doctor-db:
+    ports:
+      - "${DOCTOR_DB_PORT:-54320}:5432"
+
+  identity-db:
+    ports:
+      - "${IDENTITY_DB_PORT:-54321}:5432"
+
+  doctor-api:
+    ports:
+      # 5000 — адрес, на который по умолчанию ходит фронтенд (frontend/src/shared/config/env.ts)
+      - "${DOCTOR_API_PORT:-5000}:8080"
+    environment:
+      <<: *dev-api-environment
+      Database__SeedDemoData: "true"
+
+  identity-api:
+    ports:
+      - "${IDENTITY_API_PORT:-5001}:8080"
+    environment:
+      <<: *dev-api-environment

@@ -4,20 +4,33 @@ namespace Doctor.Domain.Entities;
 
 public class DbDoctor
 {
-    public int Id  { get; set; }
-    
+    public int Id { get; set; }
+
     public string Surname { get; set; } = null!;
     public string Name { get; set; } = null!;
-    public string Patronymic { get; set; } = null!;
-    
-    public DateTime DateOfBirth { get; set; }
+    /// <summary>Отчество (может отсутствовать).</summary>
+    public string? Patronymic { get; set; }
+
+    public DateOnly DateOfBirth { get; set; }
 
     public string Position { get; set; } = null!;
     public DbQualification Qualification { get; set; }
-    public int ExperienceYears { get; set; }
-    public string Description { get; set; } = null!;
-    
+
+    /// <summary>
+    /// Год начала врачебной практики.
+    /// </summary>
+    public int CareerStartYear { get; set; }
+
+    public string? Description { get; set; }
+
+    /// <summary>Ссылка на фотографию.</summary>
+    public string? PhotoUrl { get; set; }
+
+    /// <summary>
+    /// Работает ли врач в клинике. Неактивные врачи не показываются в каталоге;
+    /// удаление врача через API лишь снимает этот флаг (история сохраняется).
+    /// </summary>
     public bool IsActive { get; set; } = true;
 
-    public ICollection<DbDoctorSpecialtyM2M> Specialties { get; set; }  = new List<DbDoctorSpecialtyM2M>();
+    public ICollection<DbDoctorSpecialtyM2M> Specialties { get; set; } = new List<DbDoctorSpecialtyM2M>();
 }

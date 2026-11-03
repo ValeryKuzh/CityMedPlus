@@ -14,7 +14,8 @@
 #
 #  ВАЖНО — НЕ игнорировать:
 #    * EF Core миграции (**/Migrations/*.cs, *ModelSnapshot.cs) — это исходный код схемы БД
-#    * *.sln, *.csproj, Directory.*.props, global.json, Dockerfile, docker-compose.yaml
+#    * *.sln, *.csproj, Directory.*.props, global.json, Dockerfile,
+#      docker-compose.yaml, docker-compose.override.yaml (настройки разработки), docker-compose.prod.yaml
 #    * appsettings.json и шаблоны *.example(.json) — настройки без секретов
 #    * Properties/launchSettings.json — профили запуска `dotnet run` (не IDE-файл)
 # =============================================================================
@@ -50,9 +51,9 @@ values.dev.yaml
 *.pem
 *.key
 
-# Переопределения docker-compose под конкретную машину
-docker-compose.override.yml
-docker-compose.override.yaml
+# Личные переопределения docker compose под конкретную машину
+# (docker-compose.override.yaml — общие настройки разработки, он коммитится)
+docker-compose.local.yaml
 docker-compose.*.local.yml
 docker-compose.*.local.yaml
 

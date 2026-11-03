@@ -1,58 +1,37 @@
-using Doctor.API.Swagger;
-using Doctor.Service.DI;
+using Doctor.Application;
+using Doctor.Persistence;
+using Shared.Web.Hosting;
 
 namespace Doctor.API;
 
 public class Program
 {
-    private const string CORS_POLICY = "AllowFrontendPolicy";
-        
     public static async Task Main(string[] args)
     {
-        DotNetEnv.Env.Load();
-        
         var builder = WebApplication.CreateBuilder(args);
 
-        #region CORS
-        
-        var allowedFrontendOrigins = builder.Configuration["CorsSettings:AllowedOrigins"]?
-            .Split(';', StringSplitOptions.RemoveEmptyEntries)
-            .Select(o => o.Trim())
-            .ToArray() ?? Array.Empty<string>();
+        builder.Services.AddDoctorApplication();
+        builder.Services.AddDoctorPersistence(builder.Configuration);
 
-        builder.Services.AddCors(options =>
-        {
-            options.AddPolicy(name: CORS_POLICY,
-                policy =>
-                {
-                    if (allowedFrontendOrigins.Length > 0)
-                    {
-                        policy.WithOrigins(allowedFrontendOrigins)
-                            .AllowAnyHeader()
-                            .AllowAnyMethod();
-                    }
-                });
-        });
-        
-        #endregion
-        
-        builder.Services.AddControllers();
-        builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddDoctorApplication(builder.Configuration);
-        builder.Services.AddDoctorSwagger();
-        
+        builder.AddAppServiceDefaults(new AppServiceInfo(
+            "Doctor API",
+            "Врачи и специальности клиники. Чтение открыто всем; изменение — менеджерам и администраторам (JWT из Identity API)."));
+
         var app = builder.Build();
 
-        if (app.Environment.IsDevelopment())
+        if (app.ShouldApplyMigrationsOnStartup())
         {
-            app.UseDoctorSwagger();
+            await app.Services.ApplyDoctorMigrationsAsync();
         }
 
-        app.UseHttpsRedirection();
-        app.UseCors(CORS_POLICY);
-        app.UseAuthorization();
-        app.MapControllers();
-        
-        app.Run();
+        if (app.ShouldSeedDemoData())
+        {
+            await app.Services.SeedDoctorDemoDataAsync();
+        }
+
+        app.UseAppServiceDefaults();
+        app.MapAppServiceDefaults();
+
+        await app.RunAsync();
     }
 }

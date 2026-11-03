@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Абстракции доступа к данным без зависимости от EF Core и провайдера БД.
+      На этот проект ссылается слой Application; реализации живут в Shared.Persistence.
+    -->
+
+    <PropertyGroup>
+        <RootNamespace>Shared.Persistence</RootNamespace>
+    </PropertyGroup>
+
+</Project>

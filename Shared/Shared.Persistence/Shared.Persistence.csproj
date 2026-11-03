@@ -1,15 +1,20 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-    </PropertyGroup>
+    <!--
+      Общая реализация доступа к данным на EF Core (без привязки к конкретной СУБД):
+      репозиторий, спецификации, регистрация DbContext, миграции при старте, design-time фабрика.
+      Провайдер (Npgsql и т.п.) подключает каждый микросервис в своём слое Persistence.
+    -->
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.3" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.3" />
-      <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.3" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+        <!-- Для DesignTimeDbContextFactoryBase (dotnet ef migrations ...) -->
+        <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shared.Persistence.Abstractions\Shared.Persistence.Abstractions.csproj" />
     </ItemGroup>
 
 </Project>

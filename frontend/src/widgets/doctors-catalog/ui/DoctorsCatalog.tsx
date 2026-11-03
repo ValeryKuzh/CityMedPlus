@@ -4,7 +4,7 @@ import styles from './DoctorsCatalog.module.css';
 
 const MOCK_DOCTORS : IDoctorSummary[] = [
     {
-        id: '1',
+        id: 1,
         surname: 'Иванов',
         name: 'Иван',
         patronymic: 'Иванович',
@@ -12,7 +12,7 @@ const MOCK_DOCTORS : IDoctorSummary[] = [
         photoUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80',
     },
     {
-        id: '2',
+        id: 2,
         surname: 'Петрова',
         name: 'Анна',
         patronymic: 'Сергеевна',
@@ -20,7 +20,7 @@ const MOCK_DOCTORS : IDoctorSummary[] = [
         photoUrl: 'https://images.unsplash.com/photo-1594824813550-9753e8436442?w=300&auto=format&fit=crop&q=80',
     },
     {
-        id: '3',
+        id: 3,
         surname: 'Смирнов',
         name: 'Алексей',
         patronymic: 'Павлович',
@@ -28,7 +28,7 @@ const MOCK_DOCTORS : IDoctorSummary[] = [
         photoUrl: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=300&auto=format&fit=crop&q=80',
     },
     {
-        id: '4',
+        id: 4,
         surname: 'Ковалева',
         name: 'Елена',
         patronymic: 'Викторовна',
@@ -37,7 +37,7 @@ const MOCK_DOCTORS : IDoctorSummary[] = [
 ];
 
 interface IDoctorsCatalogProps {
-    onSelectDoctor: (id: string) => void;
+    onSelectDoctor: (id: number) => void;
 }
 
 export const DoctorsCatalog: React.FC<IDoctorsCatalogProps> = ({ onSelectDoctor }) => {

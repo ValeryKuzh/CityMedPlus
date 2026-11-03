@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Общая HTTP-инфраструктура всех микросервисов: каркас Program.cs (AddAppServiceDefaults /
+      UseAppServiceDefaults), обработка ошибок (ProblemDetails), JWT и роли, Swagger, CORS.
+    -->
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+        <PackageReference Include="Swashbuckle.AspNetCore" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shared.Application\Shared.Application.csproj" />
+    </ItemGroup>
+
+</Project>

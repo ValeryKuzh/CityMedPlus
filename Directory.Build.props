@@ -1,0 +1,22 @@
+<Project>
+
+    <!--
+      Общие свойства всех .NET-проектов решения (MSBuild подхватывает файл автоматически).
+      В .csproj остаются только ссылки на проекты/пакеты и то, что отличает конкретный проект.
+    -->
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+
+    <!-- Точки входа микросервисов (*.API) -->
+    <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.API'))">
+        <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+        <!-- XML-комментарии для Swagger; CS1591 — не требовать комментарий у каждого public-члена -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);1591</NoWarn>
+    </PropertyGroup>
+
+</Project>

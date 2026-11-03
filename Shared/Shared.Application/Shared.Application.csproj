@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Общие типы слоя Application для всех микросервисов: исключения бизнес-логики, проверки.
+      Не зависит ни от ASP.NET Core, ни от EF Core.
+    -->
+
+</Project>

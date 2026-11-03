@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Бизнес-логика Identity-сервиса: вход, сессии, управление сотрудниками.
+      Не зависит от EF Core, JWT-библиотек и алгоритмов хеширования: работает через
+      IRepository (Shared.Persistence.Abstractions), IPasswordHasher и ITokenService,
+      которые реализуют слои Persistence и Infrastructure.
+    -->
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Shared\Shared.Application\Shared.Application.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Extensions\Shared.Extensions.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Persistence.Abstractions\Shared.Persistence.Abstractions.csproj" />
+      <ProjectReference Include="..\Identity.Contracts\Identity.Contracts.csproj" />
+      <ProjectReference Include="..\Identity.Domain\Identity.Domain.csproj" />
+    </ItemGroup>
+
+</Project>

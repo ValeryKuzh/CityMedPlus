@@ -4,7 +4,7 @@ import styles from './DoctorCard.module.css';
 
 interface IDoctorCardProps {
     doctor: IDoctorSummary;
-    onSelect?: (id: string) => void;
+    onSelect?: (id: number) => void;
 }
 
 export const DoctorCard: React.FC<IDoctorCardProps> = ({ doctor, onSelect }) => {

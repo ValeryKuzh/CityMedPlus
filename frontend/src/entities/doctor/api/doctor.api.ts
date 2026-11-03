@@ -9,7 +9,7 @@ export const doctorApi = {
     },
 
     // Получить информацию о конкретном докторе по ID (для страницы деталей)
-    async getDoctorById(id: string): Promise<IDoctorDetails> {
+    async getDoctorById(id: number): Promise<IDoctorDetails> {
         const response = await $api.get<IDoctorDetails>(`/doctors/${id}`);
         return response.data;
     },

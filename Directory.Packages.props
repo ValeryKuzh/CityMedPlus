@@ -1,0 +1,36 @@
+<Project>
+
+    <!--
+      Central Package Management: версии всех NuGet-пакетов решения — только здесь.
+      В .csproj пишется <PackageReference Include="..." /> без Version.
+    -->
+
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+        <!--
+          Версии отсюда применяются и к транзитивным зависимостям.
+          Пример: Npgsql 9.0.3 тянет EF Core Relational 9.0.1, а EF Core Design — 9.0.3;
+          без закрепления сборка выдаёт конфликт версий MSB3277.
+        -->
+        <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    </PropertyGroup>
+
+    <ItemGroup Label="EF Core / PostgreSQL">
+        <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.3" />
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.3" />
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.3" />
+        <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.3" />
+    </ItemGroup>
+
+    <ItemGroup Label="Microsoft.Extensions">
+        <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.3" />
+        <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="9.0.3" />
+        <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="9.0.3" />
+    </ItemGroup>
+
+    <ItemGroup Label="ASP.NET Core">
+        <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.3" />
+        <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+    </ItemGroup>
+
+</Project>

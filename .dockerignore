@@ -1,29 +1,18 @@
-﻿**/.dockerignore
+﻿# Что НЕ отправляется в контекст сборки образов (docker build / docker compose build).
+# Dockerfile копируют только global.json, Directory.*.props, Shared/ и папку своего сервиса,
+# но контекст передаётся целиком — исключаем лишнее (быстрее сборка) и секреты (безопаснее).
+
+# --- Результаты сборки и зависимости (восстанавливаются внутри образа) ---
+**/bin/
+**/obj/
+**/TestResults/
+**/node_modules/
+
+# --- Фронтенд собирается своим Dockerfile с контекстом ./frontend ---
+frontend/
+
+# --- Секреты и локальные настройки ---
 **/.env
-**/.git
-**/.gitignore
-**/.project
-**/.settings
-**/.toolstarget
-**/.vs
-**/.vscode
-**/.idea
-**/*.*proj.user
-**/*.dbmdl
-**/*.jfm
-**/azds.yaml
-**/bin
-**/charts
-**/docker-compose*
-**/Dockerfile*
-**/node_modules
-**/npm-debug.log
-**/obj
-**/secrets.dev.yaml
-**/values.dev.yaml
-LICENSE
-README.md
-# --- Секреты: не должны попадать в образ (Dockerfile делает COPY . .) ---
 **/.env.*
 **/*.env
 **/appsettings.*.json
@@ -34,6 +23,28 @@ README.md
 **/*.pem
 **/*.key
 
-# --- Фронтенд не нужен для сборки бэкенда ---
-# (у фронта будет свой Dockerfile с контекстом ./frontend и своим .dockerignore)
-frontend/
+# --- Docker и git (в образе не нужны) ---
+**/Dockerfile*
+**/.dockerignore
+**/compose*.yaml
+**/compose*.yml
+**/docker-compose*
+**/.git
+**/.gitignore
+**/.gitattributes
+
+# --- IDE, ОС, инструменты ---
+**/.idea
+**/.vs
+**/.vscode
+**/.fleet
+**/.claude
+**/*.user
+**/*.DotSettings*
+**/.DS_Store
+**/Thumbs.db
+**/*.log
+
+# --- Документация ---
+**/*.md
+LICENSE

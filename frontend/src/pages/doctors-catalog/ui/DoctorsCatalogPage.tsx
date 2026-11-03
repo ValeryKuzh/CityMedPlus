@@ -6,7 +6,7 @@ import styles from './DoctorsCatalogPage.module.css';
 export const DoctorsCatalogPage: React.FC = () => {
     const navigate = useNavigate();
 
-    const handleSelectDoctor = (id: string) => {
+    const handleSelectDoctor = (id: number) => {
         navigate(`/doctors/${id}`);
     };
 

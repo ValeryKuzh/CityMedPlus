@@ -20,7 +20,7 @@ export const MainPage: React.FC = () => {
         navigate('/doctors');
     };
 
-    const handleSelectDoctor = (id: string) => {
+    const handleSelectDoctor = (id: number) => {
         navigate(`/doctors/${id}`);
     };
 

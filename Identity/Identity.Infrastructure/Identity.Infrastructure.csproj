@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Технические реализации абстракций Application: хеширование паролей и выпуск JWT.
+      Все типы internal; наружу виден только DependencyInjection.AddIdentityInfrastructure.
+      Shared.Web даёт общие JwtOptions / AppClaimTypes и ASP.NET Core (в т.ч. PasswordHasher<T>
+      из Microsoft.Extensions.Identity.Core и JsonWebTokenHandler из пакета JwtBearer).
+    -->
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Shared\Shared.Web\Shared.Web.csproj" />
+        <ProjectReference Include="..\Identity.Application\Identity.Application.csproj" />
+        <ProjectReference Include="..\Identity.Domain\Identity.Domain.csproj" />
+    </ItemGroup>
+
+</Project>

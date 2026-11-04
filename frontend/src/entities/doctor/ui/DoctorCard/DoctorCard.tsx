@@ -1,38 +1,33 @@
 import React from 'react';
-import type { IDoctorSummary } from '@/entities/doctor';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@/shared/config';
+import { Icon } from '@/shared/ui/icon';
+import type { IDoctorSummary } from '../../model/doctor-summary';
+import { DoctorPhoto } from '../DoctorPhoto/DoctorPhoto';
 import styles from './DoctorCard.module.css';
 
 interface IDoctorCardProps {
     doctor: IDoctorSummary;
-    onSelect?: (id: number) => void;
+    eager?: boolean;
 }
 
-export const DoctorCard: React.FC<IDoctorCardProps> = ({ doctor, onSelect }) => {
-    const fullName = `${doctor.surname} ${doctor.name} ${doctor.patronymic}`.trim();
+export const DoctorCard: React.FC<IDoctorCardProps> = ({ doctor, eager }) => (
+    <Link to={`${ROUTES.doctors}/${doctor.id}`} className={styles.card}>
+        <DoctorPhoto doctor={doctor} className={styles.photo} eager={eager} />
 
-    return (
-        <div
-            className={styles.card}
-            onClick={() => onSelect?.(doctor.id)}
-        >
-            {/* PNG Фото врача */}
-            <div className={styles.avatarWrapper}>
-                {doctor.photoUrl ? (
-                    <img
-                        src={doctor.photoUrl}
-                        alt={fullName}
-                        className={styles.avatar}
-                    />
-                ) : (
-                    <span className={styles.noPhoto}>Нет фото</span>
-                )}
-            </div>
+        <span className={styles.info}>
+            <span className={styles.position}>{doctor.position}</span>
+            <span className={styles.name}>
+                <span className={styles.surname}>{doctor.surname}</span>
+                {[doctor.name, doctor.patronymic].filter(Boolean).join(' ')}
+            </span>
+        </span>
 
-            {/* Нижняя плашка с ФИО и должностью */}
-            <div className={styles.infoContainer}>
-                <h3 className={styles.name}>{fullName}</h3>
-                <p className={styles.position}>{doctor.position}</p>
-            </div>
-        </div>
-    );
-};
+        <span className={styles.more}>
+            Подробнее
+            <span className={styles.arrow} aria-hidden="true">
+                <Icon name="arrowUpRight" size={18} strokeWidth={2.2} />
+            </span>
+        </span>
+    </Link>
+);

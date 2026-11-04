@@ -1,0 +1,262 @@
+.page {
+    padding-top: 28px;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: var(--c-muted);
+    transition: color 0.2s ease;
+}
+
+.back:hover {
+    color: var(--c-teal-deep);
+}
+
+.back svg {
+    transition: transform 0.2s ease;
+}
+
+.back:hover svg {
+    transform: translateX(-3px);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+/* ---------- Фото ---------- */
+.photoWrap {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+}
+
+.photo {
+    aspect-ratio: 4 / 5;
+    border-radius: 32px;
+    box-shadow: var(--shadow-md);
+}
+
+/* ---------- Информация ---------- */
+.info {
+    display: flex;
+    flex-direction: column;
+    padding-top: 12px;
+}
+
+.position {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c-teal-deep);
+}
+
+.name {
+    margin-top: 12px;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--c-teal-ink);
+    text-wrap: balance;
+}
+
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 28px 0 0;
+}
+
+.fact {
+    padding: 14px 20px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+}
+
+.fact dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+}
+
+.fact dd {
+    margin: 4px 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--c-ink);
+}
+
+.factAccent {
+    border-color: var(--c-amber);
+    background: var(--c-surface);
+}
+
+.factAccent dt {
+    color: var(--c-amber);
+}
+
+.block {
+    margin-top: 36px;
+}
+
+.blockTitle {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.specialties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.specialty {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background: var(--c-teal-soft);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--c-teal-ink);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.specialty:hover {
+    background: var(--c-teal-ink);
+    color: #fff;
+}
+
+.description {
+    margin-top: 12px;
+    max-width: 640px;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--c-muted);
+    white-space: pre-line;
+}
+
+.booking {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 40px;
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    background:
+        radial-gradient(400px 200px at 100% 0%, rgba(48, 181, 173, 0.18), transparent 70%),
+        var(--c-surface);
+    border: 1px solid var(--c-line);
+}
+
+.bookingTitle {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.bookingText {
+    margin-top: 4px;
+    color: var(--c-muted);
+}
+
+.bookingActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* ---------- Состояния ---------- */
+.state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    padding: 72px 24px;
+    border: 1px dashed var(--c-line);
+    border-radius: var(--radius-lg);
+    background: var(--c-surface);
+    text-align: center;
+}
+
+.stateTitle {
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+.stateText {
+    max-width: 420px;
+    margin-bottom: 8px;
+    color: var(--c-muted);
+}
+
+.skeleton {
+    border-radius: 12px;
+    background: linear-gradient(90deg, #edf3f2 25%, #f7faf9 50%, #edf3f2 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonPhoto {
+    aspect-ratio: 4 / 5;
+    border-radius: 32px;
+}
+
+.skeletonLine {
+    height: 16px;
+    margin-bottom: 16px;
+}
+
+.skeletonTitle {
+    height: 52px;
+    width: 85%;
+    margin-bottom: 20px;
+}
+
+.skeletonBlock {
+    height: 160px;
+    margin-top: 16px;
+    border-radius: var(--radius-lg);
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .photoWrap {
+        position: static;
+        max-width: 420px;
+    }
+}
+
+@media (max-width: 480px) {
+    .bookingActions a {
+        flex: 1 1 100%;
+    }
+}

@@ -1,0 +1,110 @@
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 560px;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 20px;
+    color: var(--c-muted);
+    pointer-events: none;
+}
+
+.search input {
+    width: 100%;
+    height: 56px;
+    padding: 0 52px 0 54px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+    font: inherit;
+    font-size: 1rem;
+    color: var(--c-ink);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search input::placeholder {
+    color: #8a9c9a;
+}
+
+.search input:focus {
+    border-color: var(--c-teal);
+    box-shadow: 0 0 0 4px rgba(48, 181, 173, 0.15);
+}
+
+/* Убираем встроенный крестик браузера — у нас свой */
+.search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.clear {
+    position: absolute;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: var(--c-bg);
+    color: var(--c-muted);
+}
+
+.clear:hover {
+    background: var(--c-teal-soft);
+    color: var(--c-teal-ink);
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    height: 40px;
+    padding: 0 18px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--c-ink);
+    white-space: nowrap;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.chip:hover {
+    border-color: var(--c-teal);
+    color: var(--c-teal-deep);
+}
+
+.chipActive,
+.chipActive:hover {
+    border-color: var(--c-teal-ink);
+    background: var(--c-teal-ink);
+    color: #fff;
+}
+
+@media (max-width: 640px) {
+    .chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin: 0 calc(var(--gutter) * -1);
+        padding: 0 var(--gutter) 4px;
+        scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar {
+        display: none;
+    }
+}

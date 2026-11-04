@@ -1,92 +1,102 @@
 import React, { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import type { ContactInfo } from '@/shared/types';
+import { ROUTES, SITE_SECTIONS } from '@/shared/config';
+import { formatPhoneHref, getMapsUrl } from '@/shared/lib';
+import { Icon } from '@/shared/ui/icon';
 import styles from './Header.module.css';
 
-interface HeaderProps {
-    phones: string[];
-    address: string;
-    onAppointmentClick: () => void;
+interface IHeaderProps {
+    contact: ContactInfo;
 }
 
 const NAV_ITEMS = [
-    { label: 'Услуги', href: '#services' },
-    { label: 'О центре', href: '#about' },
-    { label: 'Специалисты', href: '#specialists' },
-    { label: 'Новости', href: '#news' },
-    { label: 'Контакты', href: '#contacts' },
+    SITE_SECTIONS.services,
+    SITE_SECTIONS.doctors,
+    SITE_SECTIONS.prices,
+    SITE_SECTIONS.analyses,
+    SITE_SECTIONS.about,
+    SITE_SECTIONS.contacts,
 ];
 
-function getMapsUrl(address: string): string {
-    return `https://yandex.by/maps/?text=${encodeURIComponent(address)}`;
-}
-
-export const Header: React.FC<HeaderProps> = ({ phones, address, onAppointmentClick }) => {
+export const Header: React.FC<IHeaderProps> = ({ contact }) => {
     const [menuOpen, setMenuOpen] = useState(false);
-    const primaryPhone = phones[0];
+    const primaryPhone = contact.phones[0];
+    const closeMenu = () => setMenuOpen(false);
 
     return (
         <header className={styles.header}>
             <div className={styles.top}>
-                <div className={styles.topInner}>
+                <div className={`container ${styles.topInner}`}>
                     <a
-                        href={getMapsUrl(address)}
-                        className={styles.address}
+                        href={getMapsUrl(contact.address)}
+                        className={styles.topItem}
                         target="_blank"
                         rel="noopener noreferrer"
-                        title="Открыть на карте"
                     >
-                        <span className={styles.topLabel}>Адрес</span>
-                        <span className={styles.topValue}>{address}</span>
+                        <Icon name="mapPin" size={16} />
+                        {contact.address}
                     </a>
-
-                    {primaryPhone && (
-                        <a
-                            href={`tel:${primaryPhone.replace(/[^\d+]/g, '')}`}
-                            className={styles.phone}
-                        >
-                            <span className={styles.topLabel}>Телефон</span>
-                            <span className={styles.topValue}>{primaryPhone}</span>
-                        </a>
+                    {contact.workingHours && (
+                        <span className={`${styles.topItem} ${styles.hours}`}>
+                            <Icon name="clock" size={16} />
+                            {contact.workingHours}
+                        </span>
                     )}
                 </div>
             </div>
 
             <div className={styles.main}>
-                <div className={styles.mainInner}>
-                    <a href="/" className={styles.logo}>
-                        <img src="/logo.png" alt="СитиМедПлюс" className={styles.logoImg} />
-                        <div className={styles.logoText}>
-                            <span className={styles.logoName}>СитиМедПлюс</span>
-                            <span className={styles.logoTagline}>Медицинский центр</span>
-                        </div>
-                    </a>
+                <div className={`container ${styles.mainInner}`}>
+                    <Link to={ROUTES.home} className={styles.logo} aria-label="СитиМедПлюс — на главную">
+                        <img src="/icon.svg" alt="" className={styles.logoImg} />
+                        <span className={styles.logoText}>
+                            <span className={styles.logoName}>
+                                СитиМед<span className={styles.logoPlus}>Плюс</span>
+                            </span>
+                            <span className={styles.logoTagline}>медицинский центр</span>
+                        </span>
+                    </Link>
 
-                    <nav className={`${styles.nav} ${menuOpen ? styles.navOpen : ''}`}>
+                    <nav className={`${styles.nav} ${menuOpen ? styles.navOpen : ''}`} aria-label="Основная навигация" onClick={closeMenu}>
                         {NAV_ITEMS.map((item) => (
-                            <a
-                                key={item.href}
-                                href={item.href}
-                                className={styles.navLink}
-                                onClick={() => setMenuOpen(false)}
+                            <NavLink
+                                key={item.id}
+                                to={item.path}
+                                className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
                             >
-                                {item.label}
-                            </a>
+                                {item.title}
+                            </NavLink>
                         ))}
+                        <Link to={ROUTES.appointment} className={`btn btn--accent ${styles.navCta}`}>
+                            Записаться на приём
+                        </Link>
                     </nav>
 
-                    <button className="btn btn--accent" onClick={onAppointmentClick} style={{ flexShrink: 0 }}>
-                        Записаться на приём
-                    </button>
-
-                    <button
-                        className={`${styles.burger} ${menuOpen ? styles.burgerOpen : ''}`}
-                        onClick={() => setMenuOpen(!menuOpen)}
-                        aria-label="Меню"
-                        aria-expanded={menuOpen}
-                    >
-                        <span />
-                        <span />
-                        <span />
-                    </button>
+                    <div className={styles.actions}>
+                        {primaryPhone && (
+                            <a href={formatPhoneHref(primaryPhone)} className={styles.phone}>
+                                <span className={styles.phoneIcon}>
+                                    <Icon name="phone" size={18} />
+                                </span>
+                                <span className={styles.phoneText}>{primaryPhone}</span>
+                            </a>
+                        )}
+                        <Link to={ROUTES.appointment} className={`btn btn--accent btn--sm ${styles.cta}`}>
+                            Записаться
+                        </Link>
+                        <button
+                            type="button"
+                            className={`${styles.burger} ${menuOpen ? styles.burgerOpen : ''}`}
+                            onClick={() => setMenuOpen((open) => !open)}
+                            aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+                            aria-expanded={menuOpen}
+                        >
+                            <span />
+                            <span />
+                            <span />
+                        </button>
+                    </div>
                 </div>
             </div>
         </header>

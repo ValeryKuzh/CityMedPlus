@@ -1,108 +1,93 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import type { ContactInfo } from '@/shared/types';
+import { ROUTES, SITE_SECTIONS } from '@/shared/config';
+import { formatPhoneHref, getMapsUrl } from '@/shared/lib';
 import styles from './Footer.module.css';
 
-interface FooterProps {
+interface IFooterProps {
     contact: ContactInfo;
 }
 
-const FOOTER_LINKS = [
-    { label: 'О центре', href: '#about' },
-    { label: 'Специалисты', href: '#specialists' },
-    { label: 'Услуги', href: '#services' },
-    { label: 'Контакты', href: '#contacts' },
+const PATIENT_LINKS = [
+    SITE_SECTIONS.appointment,
+    SITE_SECTIONS.services,
+    SITE_SECTIONS.doctors,
+    SITE_SECTIONS.prices,
+    SITE_SECTIONS.analyses,
 ];
 
-function getMapsUrl(address: string): string {
-    return `https://yandex.by/maps/?text=${encodeURIComponent(address)}`;
-}
+const CENTER_LINKS = [
+    SITE_SECTIONS.about,
+    SITE_SECTIONS.insurance,
+    SITE_SECTIONS.news,
+    SITE_SECTIONS.contacts,
+];
 
-export const Footer: React.FC<FooterProps> = ({ contact }) => {
+export const Footer: React.FC<IFooterProps> = ({ contact }) => {
     const year = new Date().getFullYear();
 
     return (
         <footer className={styles.footer}>
-            <div className={styles.body}>
-                <div className={styles.grid}>
-                    <section className={`${styles.col}`} aria-label="О клинике">
-                        <img src="/icon.svg" alt="" className={styles.logo} />
-                        <p className={styles.name}>СитиМедПлюс</p>
-                        <p className={styles.tagline}>Медицинский центр</p>
-                    </section>
+            <div className={`container ${styles.grid}`}>
+                <div className={styles.brand}>
+                    <Link to={ROUTES.home} className={styles.logo}>
+                        <img src="/icon.svg" alt="" className={styles.logoImg} />
+                        <span className={styles.logoName}>
+                            СитиМед<span className={styles.logoPlus}>Плюс</span>
+                        </span>
+                    </Link>
+                    <p className={styles.tagline}>
+                        Медицинский центр для всей семьи: консультации, диагностика и лечение в одном месте.
+                    </p>
+                </div>
 
-                    <section className={styles.col}>
-                        <h2 className={styles.heading}>Разделы</h2>
-                        <nav className={styles.links} aria-label="Разделы сайта">
-                            {FOOTER_LINKS.map((link) => (
-                                <a key={link.href} href={link.href} className={styles.link}>
-                                    {link.label}
-                                </a>
-                            ))}
-                        </nav>
-                    </section>
+                <nav className={styles.col} aria-label="Пациентам">
+                    <h2 className={styles.heading}>Пациентам</h2>
+                    {PATIENT_LINKS.map((link) => (
+                        <Link key={link.id} to={link.path} className={styles.link}>
+                            {link.title}
+                        </Link>
+                    ))}
+                </nav>
 
-                    <section className={styles.col}>
-                        <h2 className={styles.heading}>Контакты</h2>
-                        <dl className={styles.details}>
-                            <div className={styles.field}>
-                                <dt className={styles.fieldLabel}>Адрес</dt>
-                                <dd className={styles.fieldValue}>
-                                    <a
-                                        href={getMapsUrl(contact.address)}
-                                        className={styles.fieldLink}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        {contact.address}
-                                    </a>
-                                </dd>
-                            </div>
+                <nav className={styles.col} aria-label="О центре">
+                    <h2 className={styles.heading}>Центр</h2>
+                    {CENTER_LINKS.map((link) => (
+                        <Link key={link.id} to={link.path} className={styles.link}>
+                            {link.title}
+                        </Link>
+                    ))}
+                </nav>
 
-                            {contact.phones.length > 0 && (
-                                <div className={styles.field}>
-                                    <dt className={styles.fieldLabel}>Телефоны</dt>
-                                    <dd className={`${styles.fieldValue} ${styles.phonesValue}`}>
-                                        {contact.phones.map((phone) => (
-                                            <a
-                                                key={phone}
-                                                href={`tel:${phone.replace(/[^\d+]/g, '')}`}
-                                                className={`${styles.fieldLink} ${styles.phoneLink}`}
-                                            >
-                                                {phone}
-                                            </a>
-                                        ))}
-                                    </dd>
-                                </div>
-                            )}
-
-                            {contact.email && (
-                                <div className={styles.field}>
-                                    <dt className={styles.fieldLabel}>Email</dt>
-                                    <dd className={styles.fieldValue}>
-                                        <a href={`mailto:${contact.email}`} className={styles.fieldLink}>
-                                            {contact.email}
-                                        </a>
-                                    </dd>
-                                </div>
-                            )}
-
-                            {contact.workingHours && (
-                                <div className={styles.field}>
-                                    <dt className={styles.fieldLabel}>Режим работы</dt>
-                                    <dd className={styles.fieldValue}>{contact.workingHours}</dd>
-                                </div>
-                            )}
-                        </dl>
-                    </section>
+                <div className={styles.col}>
+                    <h2 className={styles.heading}>Контакты</h2>
+                    {contact.phones.map((phone) => (
+                        <a key={phone} href={formatPhoneHref(phone)} className={styles.phone}>
+                            {phone}
+                        </a>
+                    ))}
+                    <a
+                        href={getMapsUrl(contact.address)}
+                        className={styles.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {contact.address}
+                    </a>
+                    {contact.email && (
+                        <a href={`mailto:${contact.email}`} className={styles.link}>
+                            {contact.email}
+                        </a>
+                    )}
+                    {contact.workingHours && <p className={styles.muted}>{contact.workingHours}</p>}
                 </div>
             </div>
 
             <div className={styles.legal}>
-                <div className={styles.legalInner}>
+                <div className={`container ${styles.legalInner}`}>
                     <p>© {year} СитиМедПлюс. Все права защищены.</p>
-                    <p className={styles.disclaimer}>
-                        Цены, указанные на сайте, приведены как справочная информация и не являются публичной офертой.
-                    </p>
+                    <p>Цены на сайте носят справочный характер и не являются публичной офертой.</p>
                 </div>
             </div>
         </footer>

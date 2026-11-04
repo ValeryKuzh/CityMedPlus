@@ -1,93 +1,110 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { DoctorCard, doctorApi, type IDoctorSummary } from '@/entities/doctor';
+import React, { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { DoctorCard, DoctorCardSkeleton, doctorApi } from '@/entities/doctor';
+import { pluralize, useAsyncData, useDebouncedValue } from '@/shared/lib';
+import { Icon } from '@/shared/ui/icon';
+import { DoctorsFilters } from './DoctorsFilters';
 import styles from './DoctorsCatalog.module.css';
 
-const MOCK_DOCTORS : IDoctorSummary[] = [
-    {
-        id: 1,
-        surname: 'Иванов',
-        name: 'Иван',
-        patronymic: 'Иванович',
-        position: 'Врач-терапевт высшей категории',
-        photoUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80',
-    },
-    {
-        id: 2,
-        surname: 'Петрова',
-        name: 'Анна',
-        patronymic: 'Сергеевна',
-        position: 'Кардиолог, кандидат медицинских наук',
-        photoUrl: 'https://images.unsplash.com/photo-1594824813550-9753e8436442?w=300&auto=format&fit=crop&q=80',
-    },
-    {
-        id: 3,
-        surname: 'Смирнов',
-        name: 'Алексей',
-        patronymic: 'Павлович',
-        position: 'Невролог',
-        photoUrl: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=300&auto=format&fit=crop&q=80',
-    },
-    {
-        id: 4,
-        surname: 'Ковалева',
-        name: 'Елена',
-        patronymic: 'Викторовна',
-        position: 'Врач УЗИ-диагностики',
-    },
-];
+const SKELETON_COUNT = 8;
 
-interface IDoctorsCatalogProps {
-    onSelectDoctor: (id: number) => void;
-}
+/** Каталог врачей с поиском и фильтром по специальности. Фильтры хранятся в URL (?q=…&specialty=…). */
+export const DoctorsCatalog: React.FC = () => {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const search = searchParams.get('q') ?? '';
+    const specialtyParam = Number(searchParams.get('specialty'));
+    const specialtyId = Number.isInteger(specialtyParam) && specialtyParam > 0 ? specialtyParam : undefined;
 
-export const DoctorsCatalog: React.FC<IDoctorsCatalogProps> = ({ onSelectDoctor }) => {
-    const [doctors, setDoctors] = useState<IDoctorSummary[]>([]);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
-    const fetchDoctors = useCallback(async () => {
-        try {
-            setIsLoading(true);
-            setError(null);
-            const data = await doctorApi.getDoctors();
-            setDoctors(data);
-        } catch (err) {
-            setError('Не удалось загрузить список врачей');
-            console.error(err);
-        } finally {
-            setIsLoading(false);
-        }
-    }, []);
+    const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-    useEffect(() => {
-        //fetchDoctors();
-        setDoctors(MOCK_DOCTORS);
-        setIsLoading(false);
-    }, [fetchDoctors]);
+    const specialties = useAsyncData('specialties', () => doctorApi.getSpecialties());
+    const doctors = useAsyncData(`doctors:${specialtyId ?? ''}:${debouncedSearch}`, () =>
+        doctorApi.getDoctors({ specialtyId, search: debouncedSearch }),
+    );
 
-    if (isLoading) {
-        return <div className={styles.statusMessage}>Загрузка врачей...</div>;
-    }
+    const updateParam = (key: string, value?: string) => {
+        setSearchParams(
+            (params) => {
+                if (value) {
+                    params.set(key, value);
+                } else {
+                    params.delete(key);
+                }
+                return params;
+            },
+            { replace: true },
+        );
+    };
 
-    if (error) {
-        return <div className={styles.errorMessage}>{error}</div>;
-    }
+    const resetFilters = () => setSearchParams({}, { replace: true });
 
-    if (doctors.length === 0) {
-        return <div className={styles.statusMessage}>Врачи не найдены</div>;
-    }
+    const list = doctors.data;
+    const hasFilters = Boolean(search || specialtyId);
+    const countLabel = useMemo(() => {
+        if (!list) return '';
+        return `${list.length} ${pluralize(list.length, ['врач', 'врача', 'врачей'])}`;
+    }, [list]);
 
     return (
-        <div className={styles.container}>
-            {/* Сетка карточек врачей */}
-            <div className={styles.grid}>
-                {doctors.map((doctor) => (
-                    <DoctorCard
-                        key={doctor.id}
-                        doctor={doctor}
-                        onSelect={onSelectDoctor}
-                    />
-                ))}
+        <div className={styles.catalog}>
+            <DoctorsFilters
+                search={search}
+                onSearchChange={(value) => updateParam('q', value)}
+                specialties={specialties.data ?? []}
+                specialtyId={specialtyId}
+                onSpecialtyChange={(id) => updateParam('specialty', id ? String(id) : undefined)}
+            />
+
+            <div className={styles.summary} aria-live="polite">
+                {list && !doctors.error && (
+                    <span>
+                        {hasFilters ? 'Найдено' : 'В команде'}: <strong>{countLabel}</strong>
+                    </span>
+                )}
+                {doctors.isLoading && list && <span className={styles.updating}>Обновляем…</span>}
             </div>
+
+            {doctors.error ? (
+                <div className={styles.state}>
+                    <span className={`${styles.stateIcon} ${styles.stateIconError}`}>
+                        <Icon name="alert" size={28} />
+                    </span>
+                    <h2 className={styles.stateTitle}>Не удалось загрузить врачей</h2>
+                    <p className={styles.stateText}>Проверьте подключение к интернету и попробуйте ещё раз.</p>
+                    <button type="button" className="btn btn--primary btn--sm" onClick={doctors.retry}>
+                        Повторить
+                    </button>
+                </div>
+            ) : !list ? (
+                <ul className={styles.grid} aria-busy="true" aria-label="Загрузка врачей">
+                    {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                        <li key={index}>
+                            <DoctorCardSkeleton />
+                        </li>
+                    ))}
+                </ul>
+            ) : list.length === 0 ? (
+                <div className={styles.state}>
+                    <span className={styles.stateIcon}>
+                        <Icon name="search" size={28} />
+                    </span>
+                    <h2 className={styles.stateTitle}>Никого не нашли</h2>
+                    <p className={styles.stateText}>Попробуйте изменить запрос или выбрать другую специальность.</p>
+                    {hasFilters && (
+                        <button type="button" className="btn btn--ghost btn--sm" onClick={resetFilters}>
+                            Сбросить фильтры
+                        </button>
+                    )}
+                </div>
+            ) : (
+                <ul className={`${styles.grid} ${doctors.isLoading ? styles.gridStale : ''}`}>
+                    {list.map((doctor, index) => (
+                        <li key={doctor.id} className={styles.item} style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
+                            <DoctorCard doctor={doctor} eager={index < 4} />
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 };

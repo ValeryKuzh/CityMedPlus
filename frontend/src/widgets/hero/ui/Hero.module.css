@@ -1,0 +1,312 @@
+.hero {
+    position: relative;
+    padding: 64px 0 72px;
+    overflow: hidden;
+    background:
+        radial-gradient(900px 480px at 90% -10%, rgba(48, 181, 173, 0.16), transparent 70%),
+        radial-gradient(600px 400px at -10% 110%, rgba(95, 171, 67, 0.1), transparent 70%);
+}
+
+.inner {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 56px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--c-teal-ink);
+    box-shadow: var(--shadow-sm);
+}
+
+.badgeDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-green);
+    box-shadow: 0 0 0 4px rgba(95, 171, 67, 0.2);
+}
+
+.title {
+    margin-top: 24px;
+    font-size: clamp(2.3rem, 5vw, 3.9rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--c-teal-ink);
+    text-wrap: balance;
+}
+
+.accent {
+    color: var(--c-teal-deep);
+}
+
+.lead {
+    margin-top: 22px;
+    max-width: 540px;
+    font-size: 1.12rem;
+    line-height: 1.7;
+    color: var(--c-muted);
+    text-wrap: pretty;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 34px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 40px;
+    margin: 48px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--c-line);
+}
+
+.stat {
+    max-width: 150px;
+}
+
+.statValue {
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--c-teal-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+    margin: 8px 0 0;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: var(--c-muted);
+}
+
+/* ---------- Визуал ---------- */
+.visual {
+    position: relative;
+    padding: 36px;
+}
+
+/* Внешняя «орбита» вокруг круга с медленно бегущей точкой */
+.orbit {
+    position: absolute;
+    inset: 4px;
+    border: 1.5px dashed rgba(23, 128, 122, 0.28);
+    border-radius: 50%;
+    animation: spin 60s linear infinite;
+    pointer-events: none;
+}
+
+.orbit::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -7px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--c-amber);
+    box-shadow: 0 0 0 5px var(--c-bg);
+    transform: translateY(-50%);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.panel {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.22), transparent 45%),
+        linear-gradient(150deg, #3fc2b9 0%, var(--c-teal-deep) 55%, var(--c-teal-ink) 100%);
+    box-shadow: 0 40px 80px rgba(14, 79, 75, 0.28);
+}
+
+/* Полумесяцы-кольца — отсылка к логотипу */
+.ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+}
+
+.ring1 {
+    width: 62%;
+    aspect-ratio: 1;
+}
+
+.ring2 {
+    width: 86%;
+    aspect-ratio: 1;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-right-color: transparent;
+    transform: rotate(-30deg);
+}
+
+.ring3 {
+    width: 112%;
+    aspect-ratio: 1;
+    border-color: rgba(255, 255, 255, 0.08);
+    border-left-color: transparent;
+    transform: rotate(20deg);
+}
+
+.emblem {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 24px 48px rgba(14, 79, 75, 0.35);
+}
+
+.emblem img {
+    width: 82%;
+}
+
+.floatCard {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px 14px 14px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--shadow-md);
+    animation: float 6s ease-in-out infinite;
+}
+
+.floatCard strong {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--c-ink);
+}
+
+.floatCard small {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--c-muted);
+}
+
+.floatTop {
+    top: 14%;
+    left: -28px;
+}
+
+.floatTopRight {
+    top: 2%;
+    right: -8px;
+    animation-delay: -1.5s;
+}
+
+.floatBottom {
+    right: -16px;
+    bottom: 14%;
+    animation-delay: -3s;
+}
+
+.floatIcon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+}
+
+.floatIconTeal {
+    background: var(--c-teal-soft);
+    color: var(--c-teal-deep);
+}
+
+.floatIconGreen {
+    background: var(--c-green-soft);
+    color: var(--c-green-deep);
+}
+
+.floatIconAmber {
+    background: var(--c-teal-soft);
+    color: var(--c-amber);
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@media (max-width: 1024px) {
+    .inner {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .visual {
+        max-width: 460px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .floatTop {
+        left: -12px;
+    }
+
+    .floatBottom {
+        right: -12px;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero {
+        padding: 40px 0 48px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+
+    .statValue {
+        font-size: 1.4rem;
+    }
+
+    .statLabel {
+        font-size: 0.78rem;
+    }
+
+    .actions .btn,
+    .actions a {
+        flex: 1 1 100%;
+    }
+
+    .floatCard {
+        padding: 10px 14px 10px 10px;
+    }
+
+    .floatTop {
+        left: 0;
+    }
+
+    .floatBottom {
+        right: 0;
+    }
+}

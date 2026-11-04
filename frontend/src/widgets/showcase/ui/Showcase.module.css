@@ -1,0 +1,14 @@
+/* Секции одна под другой, во всю ширину, с тонким зазором — как на apple.com. */
+.showcase {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+}
+
+@media (max-width: 640px) {
+    .showcase {
+        gap: 8px;
+        padding: 8px 0;
+    }
+}

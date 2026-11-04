@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import type { ContactInfo } from '@/shared/types';
-import { ROUTES, SITE_SECTIONS } from '@/shared/config';
-import { formatPhoneHref, getMapsUrl } from '@/shared/lib';
+import { ROUTES, SITE_SECTIONS, type ClinicInfo } from '@/shared/config';
+import { formatPhoneHref } from '@/shared/lib';
+import { SocialLinks } from '@/shared/ui/social-links';
 import styles from './Footer.module.css';
 
 interface IFooterProps {
-    contact: ContactInfo;
+    clinic: ClinicInfo;
 }
 
 const PATIENT_LINKS = [
@@ -24,7 +24,7 @@ const CENTER_LINKS = [
     SITE_SECTIONS.contacts,
 ];
 
-export const Footer: React.FC<IFooterProps> = ({ contact }) => {
+export const Footer: React.FC<IFooterProps> = ({ clinic }) => {
     const year = new Date().getFullYear();
 
     return (
@@ -40,6 +40,17 @@ export const Footer: React.FC<IFooterProps> = ({ contact }) => {
                     <p className={styles.tagline}>
                         Медицинский центр для всей семьи: консультации, диагностика и лечение в одном месте.
                     </p>
+                    <p className={styles.address}>
+                        {clinic.city}, {clinic.street}
+                        <br />
+                        {clinic.hours}
+                    </p>
+                    <a href={`mailto:${clinic.email}`} className={styles.link}>
+                        {clinic.email}
+                    </a>
+                    <div className={styles.socials}>
+                        <SocialLinks links={clinic.socials} inverted />
+                    </div>
                 </div>
 
                 <nav className={styles.col} aria-label="Пациентам">
@@ -61,26 +72,21 @@ export const Footer: React.FC<IFooterProps> = ({ contact }) => {
                 </nav>
 
                 <div className={styles.col}>
-                    <h2 className={styles.heading}>Контакты</h2>
-                    {contact.phones.map((phone) => (
-                        <a key={phone} href={formatPhoneHref(phone)} className={styles.phone}>
-                            {phone}
-                        </a>
+                    <h2 className={styles.heading}>Телефоны ресепшенов</h2>
+                    {clinic.locations.map((location) => (
+                        <div key={location.id} className={styles.location}>
+                            <span className={styles.locationTitle}>
+                                <span className={styles.badge}>{location.index}</span>
+                                {location.title}
+                            </span>
+                            {location.phones.map((phone) => (
+                                <a key={phone.number} href={formatPhoneHref(phone.number)} className={styles.phone}>
+                                    <span className={styles.phoneKind}>{phone.kind === 'city' ? 'гор.' : 'моб.'}</span>
+                                    {phone.number}
+                                </a>
+                            ))}
+                        </div>
                     ))}
-                    <a
-                        href={getMapsUrl(contact.address)}
-                        className={styles.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        {contact.address}
-                    </a>
-                    {contact.email && (
-                        <a href={`mailto:${contact.email}`} className={styles.link}>
-                            {contact.email}
-                        </a>
-                    )}
-                    {contact.workingHours && <p className={styles.muted}>{contact.workingHours}</p>}
                 </div>
             </div>
 

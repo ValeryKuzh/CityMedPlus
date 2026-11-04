@@ -9,14 +9,14 @@
 .top {
     background: var(--c-teal-ink);
     color: rgba(255, 255, 255, 0.85);
-    font-size: 0.85rem;
+    font-size: 0.92rem;
 }
 
 .topInner {
     display: flex;
     align-items: center;
     gap: 28px;
-    min-height: 38px;
+    min-height: 44px;
 }
 
 .topItem {
@@ -36,8 +36,14 @@ a.topItem:hover {
     color: #fff;
 }
 
+.rooms {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Часы прижаты вправо и не сжимаются — сжимается адрес */
 .hours {
     margin-left: auto;
+    flex-shrink: 0;
 }
 
 /* ---------- Основная полоса ---------- */
@@ -143,31 +149,6 @@ a.topItem:hover {
     flex-shrink: 0;
 }
 
-.phone {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 800;
-    color: var(--c-teal-ink);
-    white-space: nowrap;
-}
-
-.phoneIcon {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--c-teal-soft);
-    color: var(--c-teal-deep);
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.phone:hover .phoneIcon {
-    background: var(--c-teal-deep);
-    color: #fff;
-}
-
 .burger {
     display: none;
     flex-direction: column;
@@ -199,12 +180,6 @@ a.topItem:hover {
 
 .burgerOpen span:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
-}
-
-@media (max-width: 1180px) {
-    .phoneText {
-        display: none;
-    }
 }
 
 @media (max-width: 1024px) {
@@ -256,8 +231,20 @@ a.topItem:hover {
 }
 
 @media (max-width: 640px) {
-    .hours {
+    .city,
+    .rooms {
         display: none;
+    }
+
+    .topInner {
+        gap: 12px;
+        font-size: 0.85rem;
+    }
+
+    .topItem span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .cta {

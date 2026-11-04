@@ -48,91 +48,6 @@
     background: linear-gradient(270deg, rgba(9, 52, 49, 0.9) 0%, rgba(9, 52, 49, 0.66) 36%, rgba(9, 52, 49, 0) 68%);
 }
 
-/* ---------- Эмблема клиники с кольцами ---------- */
-.emblem {
-    --size: clamp(200px, 22vw, 320px);
-
-    position: absolute;
-    top: 50%;
-    left: 74%;
-    z-index: -1;
-    display: grid;
-    place-items: center;
-    width: var(--size);
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-}
-
-.emblemLeft {
-    left: 26%;
-}
-
-.emblemCircle {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow:
-        0 0 0 14px rgba(255, 255, 255, 0.08),
-        0 40px 80px rgba(4, 30, 28, 0.45);
-    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.emblemCircle img {
-    width: 80%;
-}
-
-.section:hover .emblemCircle {
-    transform: scale(1.04);
-}
-
-/* Кольца-полумесяцы, как на логотипе: часть дуги «открыта» */
-.ring {
-    position: absolute;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.22);
-    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.ring1 {
-    width: 136%;
-    aspect-ratio: 1;
-    border-right-color: transparent;
-    transform: rotate(-35deg);
-}
-
-.ring2 {
-    width: 178%;
-    aspect-ratio: 1;
-    border-color: rgba(255, 255, 255, 0.14);
-    border-left-color: transparent;
-    transform: rotate(25deg);
-}
-
-.ring3 {
-    width: 226%;
-    aspect-ratio: 1;
-    border-color: rgba(255, 255, 255, 0.08);
-    border-bottom-color: transparent;
-    transform: rotate(10deg);
-}
-
-.section:hover .ring1 {
-    transform: rotate(-20deg);
-}
-
-.section:hover .ring2 {
-    transform: rotate(40deg);
-}
-
-.section:hover .ring3 {
-    transform: rotate(-5deg);
-}
-
 /* ---------- Текст ---------- */
 .content {
     display: flex;
@@ -226,19 +141,6 @@
     color: #fff;
 }
 
-.secondary {
-    position: relative;
-    z-index: 1;
-    color: #fff;
-    text-decoration: underline transparent 2px;
-    text-underline-offset: 6px;
-    transition: text-decoration-color 0.25s ease;
-}
-
-.secondary:hover {
-    text-decoration-color: var(--c-amber);
-}
-
 @media (max-width: 640px) {
     .section {
         min-height: 640px;
@@ -251,14 +153,6 @@
         align-items: flex-end;
         justify-content: flex-start;
         padding-bottom: 44px;
-    }
-
-    .emblem,
-    .emblemLeft {
-        --size: 150px;
-
-        top: 34%;
-        left: 50%;
     }
 
     .alignLeft .shade,

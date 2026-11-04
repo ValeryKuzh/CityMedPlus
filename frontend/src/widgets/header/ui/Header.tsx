@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import type { ContactInfo } from '@/shared/types';
-import { ROUTES, SITE_SECTIONS } from '@/shared/config';
-import { formatPhoneHref, getMapsUrl } from '@/shared/lib';
+import { ROUTES, SITE_SECTIONS, type ClinicInfo } from '@/shared/config';
 import { Icon } from '@/shared/ui/icon';
+import { PhonesMenu } from './PhonesMenu';
 import styles from './Header.module.css';
 
 interface IHeaderProps {
-    contact: ContactInfo;
+    clinic: ClinicInfo;
 }
 
 const NAV_ITEMS = [
@@ -19,30 +18,27 @@ const NAV_ITEMS = [
     SITE_SECTIONS.contacts,
 ];
 
-export const Header: React.FC<IHeaderProps> = ({ contact }) => {
+export const Header: React.FC<IHeaderProps> = ({ clinic }) => {
     const [menuOpen, setMenuOpen] = useState(false);
-    const primaryPhone = contact.phones[0];
     const closeMenu = () => setMenuOpen(false);
+    const rooms = clinic.locations.map((location) => location.shortTitle.replace('пом. ', '')).join(' и ');
 
     return (
         <header className={styles.header}>
             <div className={styles.top}>
                 <div className={`container ${styles.topInner}`}>
-                    <a
-                        href={getMapsUrl(contact.address)}
-                        className={styles.topItem}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <Icon name="mapPin" size={16} />
-                        {contact.address}
-                    </a>
-                    {contact.workingHours && (
-                        <span className={`${styles.topItem} ${styles.hours}`}>
-                            <Icon name="clock" size={16} />
-                            {contact.workingHours}
+                    <Link to={ROUTES.contacts} className={styles.topItem} title="Как нас найти">
+                        <Icon name="mapPin" size={19} />
+                        <span>
+                            <span className={styles.city}>{clinic.city}, </span>
+                            {clinic.street}
+                            <span className={styles.rooms}> · пом. {rooms}</span>
                         </span>
-                    )}
+                    </Link>
+                    <span className={`${styles.topItem} ${styles.hours}`}>
+                        <Icon name="clock" size={19} />
+                        <span>{clinic.hours}</span>
+                    </span>
                 </div>
             </div>
 
@@ -74,14 +70,7 @@ export const Header: React.FC<IHeaderProps> = ({ contact }) => {
                     </nav>
 
                     <div className={styles.actions}>
-                        {primaryPhone && (
-                            <a href={formatPhoneHref(primaryPhone)} className={styles.phone}>
-                                <span className={styles.phoneIcon}>
-                                    <Icon name="phone" size={18} />
-                                </span>
-                                <span className={styles.phoneText}>{primaryPhone}</span>
-                            </a>
-                        )}
+                        <PhonesMenu locations={clinic.locations} />
                         <Link to={ROUTES.appointment} className={`btn btn--accent btn--sm ${styles.cta}`}>
                             Записаться
                         </Link>

@@ -4,26 +4,23 @@ import { ROUTES } from '@/shared/config';
 import { Icon } from '@/shared/ui/icon';
 import styles from './Hero.module.css';
 
+// Факты, которых нет в секциях ниже — чтобы не повторяться
 const STATS = [
-    { value: '12', label: 'медицинских направлений' },
-    { value: '20+', label: 'врачей и специалистов' },
-    { value: '1 день', label: 'на большинство анализов' },
+    { value: 'с 7:00', label: 'приём с понедельника по воскресенье' },
 ];
 
 export const Hero: React.FC = () => (
     <section className={styles.hero}>
         <div className={`container ${styles.inner}`}>
             <div className={styles.content}>
-                <span className={styles.badge}>
-                    Принимаем каждый день
-                </span>
 
                 <h1 className={styles.title}>
-                    Качественная медицина <span className={styles.accent}>для всей семьи</span>
+                    Качественная медицина
+                    <div className={styles.accent}>во благо жизни</div>
                 </h1>
 
                 <p className={styles.lead}>
-                    Консультации врачей, УЗИ и анализы в одном центре. Без очередей, с понятными ценами
+                    Консультации врачей, процедуры и анализы в одном центре. Без очередей, с понятными ценами
                     и врачом, который объяснит всё простыми словами.
                 </p>
 
@@ -45,6 +42,7 @@ export const Hero: React.FC = () => (
                         </div>
                     ))}
                 </dl>
+
             </div>
 
             <div className={styles.visual} aria-hidden="true">

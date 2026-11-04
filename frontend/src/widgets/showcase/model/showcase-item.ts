@@ -12,8 +12,4 @@ export interface ShowcaseItem {
     focus?: string;
     title: string;
     subtitle: string;
-    /** Показать поверх фона эмблему клиники с кольцами (для абстрактных фонов без фото) */
-    emblem?: boolean;
-    /** Вторая ссылка рядом с «Подробнее» */
-    secondary?: { label: string; to: string };
 }

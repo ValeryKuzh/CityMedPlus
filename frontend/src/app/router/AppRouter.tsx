@@ -5,6 +5,7 @@ import { MainPage } from '@/pages/main';
 import { DoctorsCatalogPage } from '@/pages/doctors-catalog';
 import { DoctorDetailsPage } from '@/pages/doctor-details';
 import { SectionPlaceholderPage } from '@/pages/section-placeholder';
+import { ContactsPage } from '@/pages/contacts';
 import { MainLayout } from '../layouts/MainLayout';
 
 export const AppRouter: React.FC = () => (
@@ -20,7 +21,7 @@ export const AppRouter: React.FC = () => (
             <Route path={ROUTES.insurance} element={<SectionPlaceholderPage sectionId="insurance" />} />
             <Route path={ROUTES.about} element={<SectionPlaceholderPage sectionId="about" />} />
             <Route path={ROUTES.news} element={<SectionPlaceholderPage sectionId="news" />} />
-            <Route path={ROUTES.contacts} element={<SectionPlaceholderPage sectionId="contacts" />} />
+            <Route path={ROUTES.contacts} element={<ContactsPage />} />
             <Route path="*" element={<MainPage />} />
         </Route>
     </Routes>

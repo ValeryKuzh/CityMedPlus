@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { CLINIC_CONTACT } from '@/shared/config';
+import { CLINIC } from '@/shared/config';
 import { Header } from '@/widgets/header';
 import { Footer } from '@/widgets/footer';
+import { QuickContact } from '@/widgets/quick-contact';
 import styles from './MainLayout.module.css';
 
 export const MainLayout: React.FC = () => {
@@ -24,11 +25,12 @@ export const MainLayout: React.FC = () => {
 
     return (
         <div className={styles.layout}>
-            <Header contact={CLINIC_CONTACT} />
+            <Header clinic={CLINIC} />
             <main className={styles.main}>
                 <Outlet />
             </main>
-            <Footer contact={CLINIC_CONTACT} />
+            <Footer clinic={CLINIC} />
+            <QuickContact clinic={CLINIC} />
         </div>
     );
 };

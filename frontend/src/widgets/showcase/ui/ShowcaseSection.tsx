@@ -18,10 +18,9 @@ const ALIGN_CLASS: Record<ShowcaseItem['align'], string> = {
 
 export const ShowcaseSection: React.FC<IShowcaseSectionProps> = ({ item, eager = false }) => {
     const section = SITE_SECTIONS[item.sectionId];
-    const className = `${styles.section} ${ALIGN_CLASS[item.align]}`;
 
     return (
-        <section id={section.id} className={className} aria-labelledby={`${section.id}-title`}>
+        <section id={section.id} className={`${styles.section} ${ALIGN_CLASS[item.align]}`} aria-labelledby={`${section.id}-title`}>
             <picture className={styles.media}>
                 {item.imageMobile && <source media="(max-width: 640px)" srcSet={item.imageMobile} />}
                 <img
@@ -34,17 +33,6 @@ export const ShowcaseSection: React.FC<IShowcaseSectionProps> = ({ item, eager =
                 />
             </picture>
             <span className={styles.shade} aria-hidden="true" />
-
-            {item.emblem && (
-                <span className={item.align === 'right' ? `${styles.emblem} ${styles.emblemLeft}` : styles.emblem} aria-hidden="true">
-                    <span className={`${styles.ring} ${styles.ring1}`} />
-                    <span className={`${styles.ring} ${styles.ring2}`} />
-                    <span className={`${styles.ring} ${styles.ring3}`} />
-                    <span className={styles.emblemCircle}>
-                        <img src="/icon.svg" alt="" />
-                    </span>
-                </span>
-            )}
 
             <div className={styles.content}>
                 <div className={styles.text}>
@@ -63,12 +51,6 @@ export const ShowcaseSection: React.FC<IShowcaseSectionProps> = ({ item, eager =
                             Подробнее
                             <Icon name="arrowRight" size={18} strokeWidth={2.2} />
                         </Link>
-                        {item.secondary && (
-                            <Link to={item.secondary.to} className={`${styles.link} ${styles.secondary}`}>
-                                {item.secondary.label}
-                                <Icon name="arrowRight" size={18} strokeWidth={2.2} />
-                            </Link>
-                        )}
                     </div>
                 </div>
             </div>

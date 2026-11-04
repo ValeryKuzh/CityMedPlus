@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { DoctorPhoto, doctorApi, getDoctorFullName, isNotFoundError } from '@/entities/doctor';
-import { CLINIC_CONTACT, ROUTES } from '@/shared/config';
+import { MAIN_PHONE, ROUTES } from '@/shared/config';
 import { formatPhoneHref, pluralize, useAsyncData } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
 import styles from './DoctorDetailsPage.module.css';
@@ -16,7 +16,7 @@ export const DoctorDetailsPage: React.FC = () => {
     );
     // Пока грузится другой врач, не показываем предыдущего
     const doctor = data && data.id === doctorId ? data : undefined;
-    const primaryPhone = CLINIC_CONTACT.phones[0];
+    const primaryPhone = MAIN_PHONE.number;
 
     const backLink = (
         <Link to={ROUTES.doctors} className={styles.back}>

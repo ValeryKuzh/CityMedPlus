@@ -1,10 +1,8 @@
-import { ROUTES } from '@/shared/config';
 import type { ShowcaseItem } from './showcase-item';
 
 const IMG = '/images/sections';
-const BOOK = { label: 'Записаться', to: ROUTES.appointment };
 
-// Порядок: свежее и главное действие наверху, справочные разделы ниже.
+// Секции во всю ширину, одна под другой — по одной на раздел.
 export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     {
         sectionId: 'news',
@@ -15,16 +13,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
         subtitle: 'Новые врачи, сезонные предложения и полезные статьи о здоровье.',
     },
     {
-        sectionId: 'appointment',
-        align: 'left',
-        image: `${IMG}/appointment.svg`,
-        focus: '75% 50%',
-        emblem: true,
-        title: 'Запишитесь за минуту',
-        subtitle: 'Выберите врача и удобное время — администратор перезвонит и подтвердит запись.',
-        secondary: { label: 'Позвонить', to: ROUTES.contacts },
-    },
-    {
         sectionId: 'doctors',
         align: 'right',
         image: `${IMG}/doctors.jpg`,
@@ -32,7 +20,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
         focus: '70% 30%',
         title: 'Врачи, которым доверяют',
         subtitle: 'Более 20 специалистов с категориями и многолетним опытом — подберём того, кто нужен именно вам.',
-        secondary: BOOK,
     },
     {
         sectionId: 'services',
@@ -42,7 +29,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
         focus: '60% 35%',
         title: 'Направления медицины',
         subtitle: 'Терапия, УЗИ, гинекология, неврология и другие — всё в одном центре.',
-        secondary: BOOK,
     },
     {
         sectionId: 'analyses',

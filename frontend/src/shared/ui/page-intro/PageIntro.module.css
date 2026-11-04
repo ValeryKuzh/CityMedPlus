@@ -57,7 +57,7 @@
 
 .lead {
     margin-top: 10px;
-    max-width: 620px;
+    max-width: 860px;
     color: var(--c-muted);
     font-size: 1.05rem;
     text-wrap: pretty;

@@ -6,7 +6,7 @@
 
 .grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    grid-template-columns: 1.3fr 0.8fr 0.8fr 1.5fr;
     gap: 40px;
     padding-top: 64px;
     padding-bottom: 48px;
@@ -68,15 +68,49 @@
     color: #fff;
 }
 
-.phone {
-    font-size: 1.15rem;
-    font-weight: 800;
+.address {
+    margin: 18px 0 8px;
+    font-size: 0.93rem;
+    line-height: 1.6;
     color: #fff;
 }
 
-.muted {
-    font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.55);
+.socials {
+    margin-top: 14px;
+    margin-left: -6px;
+}
+
+.location {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    padding-bottom: 16px;
+}
+
+.location + .location {
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.locationTitle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.badge {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--c-teal);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--c-teal-ink);
 }
 
 .legal {
@@ -118,4 +152,28 @@
         flex-direction: column;
         gap: 6px;
     }
+}
+
+/* Номера ресепшенов — компактно: подпись типа и номер */
+.phone {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.2s ease;
+}
+
+.phone:hover {
+    color: var(--c-teal);
+}
+
+.phoneKind {
+    min-width: 34px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.5);
 }

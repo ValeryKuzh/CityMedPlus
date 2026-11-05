@@ -1,0 +1,35 @@
+.feed {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.item {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--c-teal-soft);
+}
+
+.image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease;
+}
+
+.item:hover .image {
+    transform: scale(1.06);
+    opacity: 0.9;
+}
+
+/* Заглушка, пока нет живых постов */
+.placeholder {
+    background: #e7ecec;
+    transition: background-color 0.2s ease;
+}
+
+.placeholder:hover {
+    background: #dde4e3;
+}

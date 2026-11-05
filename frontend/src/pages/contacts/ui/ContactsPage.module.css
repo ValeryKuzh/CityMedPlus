@@ -1,0 +1,10 @@
+/* Соцсети стоят первыми — отступ от шапки страницы такой же, как у секций ниже (64px) */
+.socials {
+    padding-top: 64px;
+}
+
+@media (max-width: 480px) {
+    .socials {
+        padding-top: 48px;
+    }
+}

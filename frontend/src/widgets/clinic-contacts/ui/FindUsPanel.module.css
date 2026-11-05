@@ -1,0 +1,170 @@
+.panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-lg);
+    background: var(--c-surface);
+}
+
+/* ---------- Адрес ---------- */
+.head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.pin {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: var(--c-teal-ink);
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.caption,
+.label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+}
+
+.caption {
+    color: var(--c-teal-deep);
+}
+
+.address {
+    margin-top: 4px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+.rooms {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.92rem;
+    color: var(--c-muted);
+}
+
+/* ---------- Ориентиры ---------- */
+.landmarks {
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    background: var(--c-bg);
+}
+
+.landmarkList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landmark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    color: var(--c-ink);
+}
+
+/* Точки-маркеры в цветах логотипа */
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c-teal);
+    box-shadow: 0 0 0 4px var(--c-teal-soft);
+    flex-shrink: 0;
+}
+
+.landmark:nth-child(2) .dot {
+    background: var(--c-green);
+    box-shadow: 0 0 0 4px var(--c-green-soft);
+}
+
+.landmark:nth-child(3) .dot {
+    background: var(--c-amber);
+    box-shadow: 0 0 0 4px rgba(194, 126, 17, 0.15);
+}
+
+/* ---------- Маршрут ---------- */
+.modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.mode {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px 14px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--c-teal-ink);
+    text-align: center;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.modeIcon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--c-teal-soft);
+    color: var(--c-teal-deep);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mode:hover {
+    border-color: var(--c-teal-deep);
+    transform: translateY(-2px);
+}
+
+.mode:hover .modeIcon {
+    background: var(--c-teal-deep);
+    color: #fff;
+}
+
+.google {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--c-teal-deep);
+}
+
+.google:hover {
+    color: var(--c-teal-ink);
+}
+
+@media (max-width: 480px) {
+    .panel {
+        padding: 22px;
+    }
+
+    .mode {
+        padding: 12px 4px;
+        font-size: 0.82rem;
+    }
+}

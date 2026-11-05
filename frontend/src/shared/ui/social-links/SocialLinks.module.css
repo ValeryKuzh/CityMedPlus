@@ -1,0 +1,67 @@
+.list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* ---------- Маленькие иконки ---------- */
+.compact {
+    gap: 4px;
+}
+
+.compact .link {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--c-teal-ink);
+}
+
+.compact .link:hover {
+    background: var(--c-teal-soft);
+}
+
+/* ---------- Крупные кнопки ---------- */
+.large {
+    gap: 10px;
+}
+
+.large .link {
+    gap: 10px;
+    height: 48px;
+    padding: 0 20px 0 16px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+    color: var(--c-teal-ink);
+    font-weight: 700;
+}
+
+.large .link:hover {
+    border-color: var(--c-teal-deep);
+    background: var(--c-teal-deep);
+    color: #fff;
+}
+
+.label {
+    font-size: 0.95rem;
+}
+
+/* ---------- Тёмный фон ---------- */
+.inverted .link {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.inverted.compact .link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}

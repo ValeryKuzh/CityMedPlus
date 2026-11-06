@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { catalogApi, DirectionCard, searchServices, ServicePriceRow } from '@/entities/catalog';
+import { catalogApi, DirectionCard, searchServices } from '@/entities/catalog';
+import { BookableServiceRow } from '@/features/book-service';
 import { ROUTES, SITE_SECTIONS } from '@/shared/config';
 import { pluralize, useAsyncData } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
@@ -13,6 +14,7 @@ const SKELETONS = 6;
 /** Направления медцентра: сетка направлений и поиск по всем услугам. Запрос хранится в адресе (?q=…). */
 export const DirectionsPage: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
+    const [openId, setOpenId] = useState<number | null>(null);
     const query = searchParams.get('q') ?? '';
 
     const directions = useAsyncData('catalog-directions', () => catalogApi.getDirections());
@@ -94,7 +96,7 @@ export const DirectionsPage: React.FC = () => {
                             </p>
                             <ul className={styles.results}>
                                 {found.map((service) => (
-                                    <ServicePriceRow key={service.id} service={service} showDirection />
+                                    <BookableServiceRow key={service.id} service={service} showDirection open={openId === service.id} onToggle={(open) => setOpenId(open ? service.id : null)} />
                                 ))}
                             </ul>
                         </>

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { IContactValues } from '../model/contact-values';
-import styles from './AppointmentPage.module.css';
+import styles from './BookService.module.css';
 
 interface IContactFieldsProps {
     values: IContactValues;

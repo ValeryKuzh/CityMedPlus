@@ -69,6 +69,7 @@ internal class SlotService : ISlotService
             EndAt = s.EndAt,
             RoomTitle = s.RoomTitle,
             LocationId = s.LocationId,
+            IsRecommended = s.IsRecommended,
         }).ToList();
     }
 }

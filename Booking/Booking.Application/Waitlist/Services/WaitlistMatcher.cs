@@ -50,7 +50,8 @@ internal class WaitlistMatcher
             service.DurationMinutes.Value, doctors.Select(d => d.Id).ToList(), from, to, patientMode: true, cancellationToken);
 
         var names = doctors.ToDictionary(d => d.Id, d => d.FullName);
-        return slots.Take(limit).Select(s => new SlotResponse
+        // Сначала время встык к записям (в каждом свободном окне оно есть) — так лист ожидания тоже уплотняет расписание
+        return slots.OrderByDescending(s => s.IsRecommended).ThenBy(s => s.StartAt).Take(limit).OrderBy(s => s.StartAt).Select(s => new SlotResponse
         {
             DoctorId = s.DoctorId,
             DoctorName = names[s.DoctorId],
@@ -58,6 +59,7 @@ internal class WaitlistMatcher
             EndAt = s.EndAt,
             RoomTitle = s.RoomTitle,
             LocationId = s.LocationId,
+            IsRecommended = s.IsRecommended,
         }).ToList();
     }
 

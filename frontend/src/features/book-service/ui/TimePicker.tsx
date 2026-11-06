@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { getLocationTitle, type ISlot } from '@/entities/booking';
 import { addDays, clinicToday, datePart, formatDayMonth, formatWeekdayShort, timePart } from '@/shared/lib';
-import styles from './AppointmentPage.module.css';
+import { Icon } from '@/shared/ui/icon';
+import styles from './BookService.module.css';
 
 interface ITimePickerProps {
     slots: ISlot[];
@@ -15,8 +16,23 @@ interface ITimePickerProps {
 }
 
 const MAX_DAYS = 30;
+const QUICK_COUNT = 4;
 
-/** Шаг 2: специалист, день и время. */
+const isSame = (a: ISlot | null, b: ISlot) => a?.startAt === b.startAt && a.doctorId === b.doctorId;
+
+/** «Сегодня», «Завтра» или «пн, 9 ноября». */
+const dayLabel = (date: string) => {
+    const today = clinicToday();
+    if (date === today) return 'Сегодня';
+    if (date === addDays(today, 1)) return 'Завтра';
+    return `${formatWeekdayShort(date)}, ${formatDayMonth(date)}`;
+};
+
+/**
+ * Специалист, день и время.
+ * Сверху — ближайшее рекомендуемое время (встык к другим записям): так пациенту быстрее выбрать,
+ * а расписание специалистов остаётся плотным. В сетке такие варианты отмечены точкой.
+ */
 export const TimePicker: React.FC<ITimePickerProps> = ({ slots, doctorId, onDoctorChange, day, onDayChange, selected, onSelect }) => {
     const doctors = useMemo(() => {
         const map = new Map<number, string>();
@@ -25,6 +41,21 @@ export const TimePicker: React.FC<ITimePickerProps> = ({ slots, doctorId, onDoct
     }, [slots]);
 
     const forDoctor = useMemo(() => (doctorId ? slots.filter((slot) => slot.doctorId === doctorId) : slots), [slots, doctorId]);
+
+    // Ближайшие рекомендуемые варианты; не больше двух в один день, чтобы был выбор дней
+    const quick = useMemo(() => {
+        const perDay = new Map<string, number>();
+        const result: ISlot[] = [];
+        for (const slot of forDoctor) {
+            if (!slot.isRecommended) continue;
+            const date = datePart(slot.startAt);
+            if ((perDay.get(date) ?? 0) >= 2) continue;
+            perDay.set(date, (perDay.get(date) ?? 0) + 1);
+            result.push(slot);
+            if (result.length === QUICK_COUNT) break;
+        }
+        return result;
+    }, [forDoctor]);
 
     // Лента дней: от сегодня до последнего дня со свободным временем
     const days = useMemo(() => {
@@ -50,6 +81,11 @@ export const TimePicker: React.FC<ITimePickerProps> = ({ slots, doctorId, onDoct
         return [...map.values()];
     }, [forDoctor, activeDay]);
 
+    const pick = (slot: ISlot) => {
+        onDayChange(datePart(slot.startAt));
+        onSelect(slot);
+    };
+
     return (
         <div className={styles.timePicker}>
             {doctors.length > 1 && (
@@ -73,6 +109,31 @@ export const TimePicker: React.FC<ITimePickerProps> = ({ slots, doctorId, onDoct
                             {doctor.name}
                         </button>
                     ))}
+                </div>
+            )}
+
+            {quick.length > 0 && (
+                <div className={styles.quick}>
+                    <span className={styles.quickTitle}>
+                        <Icon name="sparkle" size={16} strokeWidth={2.2} />
+                        Ближайшее удобное время
+                    </span>
+                    <div className={styles.quickList}>
+                        {quick.map((slot) => (
+                            <button
+                                key={`${slot.doctorId}:${slot.startAt}`}
+                                type="button"
+                                className={`${styles.quickSlot} ${isSame(selected, slot) ? styles.quickSlotOn : ''}`}
+                                aria-pressed={isSame(selected, slot)}
+                                onClick={() => pick(slot)}
+                            >
+                                <strong>
+                                    {dayLabel(datePart(slot.startAt))}, {timePart(slot.startAt)}
+                                </strong>
+                                <span>{slot.doctorName}</span>
+                            </button>
+                        ))}
+                    </div>
                 </div>
             )}
 
@@ -102,23 +163,29 @@ export const TimePicker: React.FC<ITimePickerProps> = ({ slots, doctorId, onDoct
                         </span>
                     </div>
                     <div className={styles.times}>
-                        {group.map((slot) => {
-                            const isSelected = selected?.startAt === slot.startAt && selected.doctorId === slot.doctorId;
-                            return (
-                                <button
-                                    key={slot.startAt}
-                                    type="button"
-                                    className={`${styles.time} ${isSelected ? styles.timeOn : ''}`}
-                                    aria-pressed={isSelected}
-                                    onClick={() => onSelect(slot)}
-                                >
-                                    {timePart(slot.startAt)}
-                                </button>
-                            );
-                        })}
+                        {group.map((slot) => (
+                            <button
+                                key={slot.startAt}
+                                type="button"
+                                className={`${styles.time} ${slot.isRecommended ? styles.timeBest : ''} ${isSame(selected, slot) ? styles.timeOn : ''}`}
+                                aria-pressed={isSame(selected, slot)}
+                                title={slot.isRecommended ? 'Рекомендуемое время' : undefined}
+                                onClick={() => onSelect(slot)}
+                            >
+                                <strong>{timePart(slot.startAt)}</strong>
+                                <span className={styles.timeEnd}>до {timePart(slot.endAt)}</span>
+                            </button>
+                        ))}
                     </div>
                 </div>
             ))}
+
+            {groups.some((group) => group.some((slot) => slot.isRecommended)) && (
+                <p className={styles.legend}>
+                    <span className={styles.legendDot} aria-hidden="true" />
+                    Точкой отмечено время, которое мы рекомендуем
+                </p>
+            )}
         </div>
     );
 };

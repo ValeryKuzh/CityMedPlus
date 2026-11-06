@@ -1,16 +1,18 @@
-.row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 18px 24px;
-}
-
 .row + .row {
     border-top: 1px solid var(--c-line);
 }
 
-.row:hover {
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 24px;
+    transition: background-color 0.2s ease;
+}
+
+.head:hover,
+.rowExpanded .head {
     background: #fafcfb;
 }
 
@@ -62,8 +64,21 @@
     color: var(--c-teal-ink);
 }
 
-.price {
+.side {
+    display: flex;
+    align-items: center;
+    gap: 20px;
     flex-shrink: 0;
+}
+
+.facts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.price {
     font-size: 1.1rem;
     font-weight: 800;
     color: var(--c-teal-ink);
@@ -71,37 +86,60 @@
     font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 560px) {
-    .row {
-        flex-direction: column;
-        gap: 8px;
-        padding: 16px 18px;
-    }
-}
-
-.side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-    flex-shrink: 0;
-}
-
-.book {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--c-teal-deep);
+.duration {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--c-muted);
     white-space: nowrap;
 }
 
-.book:hover {
-    color: var(--c-amber);
+/* Ссылка на страницу записи — по умолчанию, когда строка без своей кнопки */
+.book {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1.5px solid var(--c-teal);
+    border-radius: var(--radius-pill);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--c-teal-deep);
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-@media (max-width: 560px) {
+.book:hover {
+    background: var(--c-teal-ink);
+    border-color: var(--c-teal-ink);
+    color: #fff;
+}
+
+.extra {
+    padding: 4px 24px 24px;
+    background: #fafcfb;
+}
+
+@media (max-width: 640px) {
+    .head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 16px 18px;
+    }
+
     .side {
-        flex-direction: row;
-        align-items: baseline;
-        gap: 16px;
+        justify-content: space-between;
+    }
+
+    .facts {
+        align-items: flex-start;
+    }
+
+    .extra {
+        padding: 4px 18px 20px;
     }
 }

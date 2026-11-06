@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { catalogApi, getDirectionIcon, ServicePriceRow } from '@/entities/catalog';
+import { catalogApi, getDirectionIcon } from '@/entities/catalog';
+import { BookableServiceRow } from '@/features/book-service';
 import { doctorApi, DoctorPhoto, getDoctorFullName } from '@/entities/doctor';
 import { MAIN_PHONE, ROUTES, SITE_SECTIONS } from '@/shared/config';
 import { formatPhoneHref, isNotFoundError, pluralize, useAsyncData } from '@/shared/lib';
@@ -10,6 +11,7 @@ import styles from './DirectionPage.module.css';
 
 /** Страница направления: услуги с ценами и подготовкой, врачи этой специальности, запись. */
 export const DirectionPage: React.FC = () => {
+    const [openId, setOpenId] = useState<number | null>(null);
     const { slug = '' } = useParams();
     const direction = useAsyncData(`catalog-direction:${slug}`, () => catalogApi.getDirectionBySlug(slug));
     const data = direction.data?.slug === slug ? direction.data : undefined;
@@ -91,7 +93,7 @@ export const DirectionPage: React.FC = () => {
                         ) : (
                             <ul className={styles.list}>
                                 {data.services.map((service) => (
-                                    <ServicePriceRow key={service.id} service={service} />
+                                    <BookableServiceRow key={service.id} service={service} open={openId === service.id} onToggle={(open) => setOpenId(open ? service.id : null)} />
                                 ))}
                             </ul>
                         )}

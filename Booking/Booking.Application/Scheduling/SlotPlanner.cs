@@ -1,18 +1,22 @@
 namespace Booking.Application.Scheduling;
 
 /// <summary>
-/// Подбор времени начала приёма внутри смены.
+/// Подбор времени начала приёма внутри смены с учётом длительности услуги.
 /// <para>
-/// Плотный режим (для пациентов): предлагаем только такое время, после которого рядом с приёмом
-/// не останется промежутка короче минимального — его потом нечем заполнить. Всегда предлагаем
-/// время «встык» к началу смены, к предыдущей записи и к следующей записи / концу смены:
-/// такие варианты сжимают расписание лучше всего.
+/// Плотный режим (для пациентов) — в каждом свободном окне смены предлагаем:
+/// <list type="bullet">
+/// <item>«плитку» от левого и от правого края окна с шагом, равным длительности услуги: такие приёмы
+/// ложатся встык друг к другу и к соседним записям, окно заполняется без остатка;</item>
+/// <item>круглое время (шаг RoundStepMinutes) — для тех, кому так удобнее.</item>
+/// </list>
+/// Любой вариант отбрасывается, если рядом с ним остаётся промежуток короче минимального — его потом нечем заполнить.
+/// Варианты встык к записи или краю смены помечаются рекомендованными.
 /// </para>
 /// <para>Свободный режим (для менеджера): любое свободное время с заданным шагом.</para>
 /// </summary>
 internal static class SlotPlanner
 {
-    public static IReadOnlyList<DateTime> PlanStarts(
+    public static IReadOnlyList<PlannedStart> PlanStarts(
         DateTime shiftStart,
         DateTime shiftEnd,
         IReadOnlyList<(DateTime Start, DateTime End)> busy,
@@ -24,7 +28,10 @@ internal static class SlotPlanner
     {
         var duration = TimeSpan.FromMinutes(durationMinutes);
         var minGap = TimeSpan.FromMinutes(minGapMinutes);
-        var starts = new SortedSet<DateTime>();
+        // Начало → рекомендовано ли; «рекомендовано» побеждает при совпадении
+        var starts = new SortedDictionary<DateTime, bool>();
+        void Add(DateTime start, bool recommended) =>
+            starts[start] = recommended || (starts.TryGetValue(start, out var existing) && existing);
 
         foreach (var (freeStart, freeEnd) in FreeIntervals(shiftStart, shiftEnd, busy))
         {
@@ -48,36 +55,53 @@ internal static class SlotPlanner
                 continue;
             }
 
-            if (dense)
+            if (!dense)
             {
-                if (hardLeft)
+                for (var t = RoundUp(start, stepMinutes); t + duration <= freeEnd; t = t.AddMinutes(stepMinutes))
                 {
-                    starts.Add(start);
+                    Add(t, false);
                 }
 
-                starts.Add(freeEnd - duration);
+                continue;
             }
 
-            for (var t = RoundUp(start, stepMinutes); t + duration <= freeEnd; t = t.AddMinutes(stepMinutes))
+            bool GapsOk(DateTime t)
             {
-                if (!dense)
-                {
-                    starts.Add(t);
-                    continue;
-                }
-
                 var leftGap = t - start;
                 var rightGap = freeEnd - (t + duration);
-                var leftOk = !hardLeft || leftGap == TimeSpan.Zero || leftGap >= minGap;
-                var rightOk = rightGap == TimeSpan.Zero || rightGap >= minGap;
-                if (leftOk && rightOk)
+                return (!hardLeft || leftGap == TimeSpan.Zero || leftGap >= minGap)
+                       && (rightGap == TimeSpan.Zero || rightGap >= minGap);
+            }
+
+            // Плитка от левого края: первый приём — встык к предыдущей записи или началу смены
+            for (var t = start; t + duration <= freeEnd; t += duration)
+            {
+                if (GapsOk(t))
                 {
-                    starts.Add(t);
+                    Add(t, hardLeft && t == start);
+                }
+            }
+
+            // Плитка от правого края: последний приём — встык к следующей записи или концу смены
+            for (var t = freeEnd - duration; t >= start; t -= duration)
+            {
+                if (GapsOk(t))
+                {
+                    Add(t, t + duration == freeEnd);
+                }
+            }
+
+            // Круглое время
+            for (var t = RoundUp(start, stepMinutes); t + duration <= freeEnd; t = t.AddMinutes(stepMinutes))
+            {
+                if (GapsOk(t))
+                {
+                    Add(t, false);
                 }
             }
         }
 
-        return starts.ToList();
+        return starts.Select(s => new PlannedStart(s.Key, s.Value)).ToList();
     }
 
     /// <summary>Свободные промежутки смены между занятыми интервалами.</summary>

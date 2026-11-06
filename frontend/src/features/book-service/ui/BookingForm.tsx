@@ -1,11 +1,12 @@
 import React, { useState, type FormEvent } from 'react';
 import { bookingApi, getBookingError, getLocationTitle, type IBookingConfirmation, type ISlot } from '@/entities/booking';
-import { formatDayLong, timePart } from '@/shared/lib';
+import { formatDayLong, minutesOfDay, timePart } from '@/shared/lib';
+import { formatDuration } from '@/entities/catalog';
 import { Icon } from '@/shared/ui/icon';
 import { validateContacts } from '../lib/validate-contacts';
 import { EMPTY_CONTACTS } from '../model/contact-values';
 import { ContactFields } from './ContactFields';
-import styles from './AppointmentPage.module.css';
+import styles from './BookService.module.css';
 
 interface IBookingFormProps {
     serviceId: number;
@@ -16,7 +17,7 @@ interface IBookingFormProps {
     onSlotTaken: () => void;
 }
 
-/** Шаг 3: контакты и запись. */
+/** Контакты и запись на выбранное время. */
 export const BookingForm: React.FC<IBookingFormProps> = ({ serviceId, serviceTitle, slot, onBooked, onSlotTaken }) => {
     const [values, setValues] = useState(EMPTY_CONTACTS);
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -60,10 +61,10 @@ export const BookingForm: React.FC<IBookingFormProps> = ({ serviceId, serviceTit
                 </span>
                 <div>
                     <strong className={styles.summaryTitle}>
-                        {formatDayLong(slot.startAt.slice(0, 10))}, {timePart(slot.startAt)}
+                        {formatDayLong(slot.startAt.slice(0, 10))}, {timePart(slot.startAt)}–{timePart(slot.endAt)}
                     </strong>
                     <span className={styles.summaryText}>
-                        {serviceTitle} · {slot.doctorName}
+                        {serviceTitle} ({formatDuration(minutesOfDay(slot.endAt) - minutesOfDay(slot.startAt))}) · {slot.doctorName}
                     </span>
                     <span className={styles.summaryText}>
                         {getLocationTitle(slot.locationId)}, {slot.roomTitle}

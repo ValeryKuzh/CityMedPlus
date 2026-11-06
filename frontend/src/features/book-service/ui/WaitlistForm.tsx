@@ -5,7 +5,7 @@ import { Icon } from '@/shared/ui/icon';
 import { validateContacts } from '../lib/validate-contacts';
 import { EMPTY_CONTACTS } from '../model/contact-values';
 import { ContactFields } from './ContactFields';
-import styles from './AppointmentPage.module.css';
+import styles from './BookService.module.css';
 
 interface IWaitlistFormProps {
     serviceId: number;

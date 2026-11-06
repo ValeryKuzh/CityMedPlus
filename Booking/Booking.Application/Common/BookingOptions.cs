@@ -10,8 +10,11 @@ public class BookingOptions
     /// <summary>Часовой пояс клиники: всё время в расписании — местное.</summary>
     public string TimeZone { get; set; } = "Europe/Minsk";
 
-    /// <summary>Шаг сетки времени, которое предлагаем пациентам.</summary>
-    public int SlotStepMinutes { get; set; } = 15;
+    /// <summary>
+    /// Шаг «круглого» времени для пациентов. Помимо него предлагается время встык к записям
+    /// с шагом, равным длительности услуги (см. SlotPlanner).
+    /// </summary>
+    public int SlotStepMinutes { get; set; } = 30;
 
     /// <summary>
     /// Самый короткий промежуток между приёмами, который ещё можно заполнить.

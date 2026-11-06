@@ -91,7 +91,7 @@ internal class SlotFinder
                 shift.StartAt, shift.EndAt, shiftBusy, earliest, durationMinutes, step, _options.MinGapMinutes, dense: patientMode);
 
             result.AddRange(starts.Select(start => new PlannedSlot(
-                shift.DoctorId, shift.Id, shift.Room.Title, shift.Room.LocationId, start, start.AddMinutes(durationMinutes))));
+                shift.DoctorId, shift.Id, shift.Room.Title, shift.Room.LocationId, start.Start, start.Start.AddMinutes(durationMinutes), start.IsRecommended)));
         }
 
         return result.OrderBy(s => s.StartAt).ThenBy(s => s.DoctorId).ToList();

@@ -8,4 +8,6 @@ export interface ISlot {
     roomTitle: string;
     /** Помещение центра: id из CLINIC.locations */
     locationId: string;
+    /** Встык к другой записи или краю смены — лучшее время для плотного расписания, предлагаем первым */
+    isRecommended: boolean;
 }

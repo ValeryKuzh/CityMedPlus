@@ -21,6 +21,7 @@ export function mockSlots(doctorId: number | undefined, durationMinutes = 30): I
                     endAt: `${date}T${time(minutes + durationMinutes)}`,
                     roomTitle: id === 1 ? 'Кабинет 3' : 'Кабинет 1',
                     locationId: id === 1 ? 'room-53' : 'room-52',
+                    isRecommended: (minutes / 30 + id + day) % 3 === 1,
                 });
             }
         }

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { catalogApi, searchServices, ServicePriceRow } from '@/entities/catalog';
+import { catalogApi, searchServices } from '@/entities/catalog';
+import { BookableServiceRow } from '@/features/book-service';
 import { ROUTES, SITE_SECTIONS } from '@/shared/config';
 import { pluralize, useAsyncData } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
@@ -13,6 +14,8 @@ export const PricesPage: React.FC = () => {
     const priceList = useAsyncData('catalog-price-list', () => catalogApi.getPriceList());
     const [query, setQuery] = useState('');
     const [directionId, setDirectionId] = useState<number | null>(null);
+    // Запись раскрывается прямо в строке прайса; открыта одна строка
+    const [openId, setOpenId] = useState<number | null>(null);
 
     const groups = useMemo(() => {
         const all = priceList.data ?? [];
@@ -29,7 +32,7 @@ export const PricesPage: React.FC = () => {
         <>
             <PageIntro
                 title={SITE_SECTIONS.prices.title}
-                lead="Стоимость консультаций, диагностики и анализов в белорусских рублях."
+                lead="Стоимость консультаций, диагностики и анализов в белорусских рублях. Записаться можно прямо здесь — кнопкой «Записаться» у услуги."
                 icon={<Icon name={SITE_SECTIONS.prices.icon} size={30} />}
                 aside={
                     <Link to={ROUTES.appointment} className="btn btn--accent">
@@ -112,7 +115,7 @@ export const PricesPage: React.FC = () => {
                                     </header>
                                     <ul className={styles.list}>
                                         {group.services.map((service) => (
-                                            <ServicePriceRow key={service.id} service={service} />
+                                            <BookableServiceRow key={service.id} service={service} open={openId === service.id} onToggle={(open) => setOpenId(open ? service.id : null)} />
                                         ))}
                                     </ul>
                                 </section>

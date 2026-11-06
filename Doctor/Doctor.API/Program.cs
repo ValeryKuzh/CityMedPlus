@@ -1,5 +1,6 @@
 using Doctor.Application;
 using Doctor.Persistence;
+using Shared.Storage.DI;
 using Shared.Web.Hosting;
 
 namespace Doctor.API;
@@ -12,6 +13,7 @@ public class Program
 
         builder.Services.AddDoctorApplication();
         builder.Services.AddDoctorPersistence(builder.Configuration);
+        builder.Services.AddS3FileStorage(builder.Configuration);
 
         builder.AddAppServiceDefaults(new AppServiceInfo(
             "Doctor API",

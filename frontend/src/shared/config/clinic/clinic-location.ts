@@ -11,6 +11,8 @@ export interface ClinicLocation {
     shortTitle: string;
     hours: string;
     phones: ClinicPhone[];
+    /** Главное помещение: его городской номер показываем, когда место есть только для одного */
+    isMain?: boolean;
     /** Как найти: вход, этаж, ориентир */
     note?: string;
 }

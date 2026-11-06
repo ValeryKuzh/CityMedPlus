@@ -11,7 +11,7 @@ interface IFooterProps {
 
 const PATIENT_LINKS = [
     SITE_SECTIONS.appointment,
-    SITE_SECTIONS.services,
+    SITE_SECTIONS.directions,
     SITE_SECTIONS.doctors,
     SITE_SECTIONS.prices,
     SITE_SECTIONS.analyses,

@@ -21,7 +21,7 @@ export const Hero: React.FC = () => (
 
                 <p className={styles.lead}>
                     Консультации врачей, процедуры и анализы в одном центре. Без очередей, с понятными ценами
-                    и врачом, который объяснит всё простыми словами.
+                    и специалистами, которые объяснят всё простыми словами.
                 </p>
 
                 <div className={styles.actions}>
@@ -29,8 +29,8 @@ export const Hero: React.FC = () => (
                         Записаться на приём
                         <Icon name="arrowRight" />
                     </Link>
-                    <Link to={ROUTES.services} className="btn btn--ghost">
-                        Все услуги
+                    <Link to={ROUTES.directions} className="btn btn--ghost">
+                        Все направления
                     </Link>
                 </div>
 

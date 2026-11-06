@@ -19,3 +19,9 @@ include:
     env_file: [ .env, Doctor/.env ]
   - path: Identity/docker-compose.yaml
     env_file: [ .env, Identity/.env ]
+  - path: Catalog/docker-compose.yaml
+    env_file: [ .env, Catalog/.env ]
+  - path: Booking/docker-compose.yaml
+    env_file: [ .env, Booking/.env ]
+  - path: Storage/docker-compose.yaml
+    env_file: [ .env, Storage/.env ]

@@ -6,8 +6,11 @@
 |---|---|---|
 | Doctor API | врачи и специальности | `5000` (Swagger на `/`) |
 | Identity API | вход сотрудников, роли Administrator / Manager | `5001` (Swagger на `/`) |
-| Doctor DB / Identity DB | PostgreSQL 15 | `54320` / `54321` |
-| frontend | сайт | `3000` (`npm run dev`) |
+| Catalog API | направления, услуги и цены, прайс-лист | `5002` (Swagger на `/`) |
+| Booking API | расписание смен по кабинетам, онлайн-запись, лист ожидания | `5003` (Swagger на `/`) |
+| Doctor DB / Identity DB / Catalog DB / Booking DB | PostgreSQL 15 | `54320` / `54321` / `54322` / `54323` |
+| Storage | файлы (фото врачей) — MinIO, S3 API | `9000`, консоль `9001` |
+| frontend | сайт / админка | `3000` (`npm run dev`) / `3001` (`npm run dev:admin`) |
 
 ## Первый запуск
 
@@ -15,6 +18,10 @@
 cp .env.example .env                    # общее: JWT_SIGNING_KEY (openssl rand -base64 48), порты, CORS
 cp Doctor/.env.example Doctor/.env      # пароль БД врачей
 cp Identity/.env.example Identity/.env  # пароль БД Identity, email и пароль первого администратора
+cp Catalog/.env.example Catalog/.env    # пароль БД каталога услуг
+cp Booking/.env.example Booking/.env    # пароль БД записи на приём
+cp Storage/.env.example Storage/.env    # логин и пароль администратора MinIO
+#   в Doctor/.env — STORAGE_ACCESS_KEY / STORAGE_SECRET_KEY (в разработке те же, что в Storage/.env)
 docker compose up -d --build
 ```
 
@@ -28,6 +35,7 @@ docker-compose.yaml           точка входа: include сервисов (�
 docker-compose.override.yaml  разработка — подключается автоматически: порты, Development, демо-данные, CORS localhost
 docker-compose.prod.yaml      продакшен — подключается явно: только 127.0.0.1, JSON-логи, работа за обратным прокси
 docker/postgres.yaml          общий шаблон PostgreSQL (extends)
+Storage/docker-compose.yaml   файловое хранилище MinIO (общее для сервисов)
 .env                          общее для окружения: порты на хосте, REGISTRY, IMAGE_TAG, JWT_SIGNING_KEY, CORS
 
 <Сервис>/docker-compose.yaml       БД, migrator и API сервиса
@@ -50,7 +58,7 @@ docker/postgres.yaml          общий шаблон PostgreSQL (extends)
 
 ```bash
 # Вариант 1 — только базы в Docker, сервисы из IDE (отладчик, быстрый перезапуск)
-docker compose up -d doctor-db identity-db
+docker compose up -d doctor-db identity-db storage
 #   затем запустить Doctor.API / Identity.API из Rider (профиль http-dev) или `dotnet run`;
 #   в Development сервис сам применяет миграции, Doctor заполняет пустую БД демо-данными.
 #   Нужны appsettings.Development.json — скопируйте из appsettings.Development.example.json.
@@ -71,10 +79,26 @@ docker compose down -v       # удалить и данные БД
 Порт занят другим приложением — переопределите его в `.env` (`DOCTOR_API_PORT=5010`)
 и укажите фронтенду `VITE_API_URL=http://localhost:5010/api`.
 
+### Файловое хранилище
+
+Фото врачей (и в будущем другие файлы) лежат в S3-хранилище. Общий модуль — `Shared/Shared.Storage`:
+
+- `IFileStorage` (в `Shared.Storage.Abstractions`) — загрузить, удалить, получить публичную ссылку;
+  на абстракцию ссылается слой Application, как на `IRepository<T>`.
+- `services.AddS3FileStorage(configuration)` — реализация на AWS SDK, работает с MinIO, Yandex Object Storage, AWS S3.
+  Настройки — секция `Storage` (`Storage__ServiceUrl`, `Storage__PublicBaseUrl`, `Storage__Bucket`, ключи доступа).
+- При `Storage__InitializeBucket=true` (разработка) сервис сам создаёт бакет и открывает файлы на чтение.
+
+Фото врача: `POST /api/doctors/{id}/photo` (multipart, поле `file`; JPEG/PNG/WebP до 5 МБ, формат проверяется
+по содержимому файла) и `DELETE /api/doctors/{id}/photo`. Старый файл при замене и удалении стирается из хранилища.
+
+Консоль MinIO — http://localhost:9001 (логин и пароль из `Storage/.env`). Официальные образы MinIO
+больше не публикуются, поэтому используется сборка от Chainguard, закреплённая по digest (см. `Storage/docker-compose.yaml`).
+
 ### Новая миграция
 
 ```bash
-cd Doctor/Doctor.Persistence          # или Identity/Identity.Persistence
+cd Doctor/Doctor.Persistence          # или Identity/Identity.Persistence, Catalog/Catalog.Persistence, Booking/Booking.Persistence
 dotnet ef migrations add <Название>
 ```
 
@@ -87,7 +111,7 @@ dotnet ef migrations add <Название>
 REGISTRY=registry.example.com/citymedplus IMAGE_TAG=1.0.0 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml build
 REGISTRY=registry.example.com/citymedplus IMAGE_TAG=1.0.0 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml push
 
-# 2. На сервере: .env, Doctor/.env, Identity/.env с боевыми секретами (в .env те же REGISTRY и IMAGE_TAG), затем
+# 2. На сервере: .env, Doctor/.env, Identity/.env, Catalog/.env, Booking/.env, Storage/.env с боевыми секретами (в .env те же REGISTRY и IMAGE_TAG), затем
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml pull
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d
 ```
@@ -110,8 +134,14 @@ server {
 
     location /api/auth/      { proxy_pass http://127.0.0.1:5001; include proxy_params; }
     location /api/users/     { proxy_pass http://127.0.0.1:5001; include proxy_params; }
+    location /api/directions { proxy_pass http://127.0.0.1:5002; include proxy_params; }
+    location /api/services   { proxy_pass http://127.0.0.1:5002; include proxy_params; }
+    location /api/price-list { proxy_pass http://127.0.0.1:5002; include proxy_params; }
+    location ~ ^/api/(rooms|shifts|slots|appointments|waitlist) { proxy_pass http://127.0.0.1:5003; include proxy_params; }
     location /api/           { proxy_pass http://127.0.0.1:5000; include proxy_params; }
 }
+# Файлы из хранилища: STORAGE_PUBLIC_URL=https://citymedplus.by/media
+#   location /media/ { proxy_pass http://127.0.0.1:9000/; proxy_set_header Host $host; }
 # proxy_params: proxy_set_header Host $host; X-Forwarded-For $proxy_add_x_forwarded_for; X-Forwarded-Proto $scheme;
 ```
 

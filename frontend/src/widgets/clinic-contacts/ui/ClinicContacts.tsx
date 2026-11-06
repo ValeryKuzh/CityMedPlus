@@ -24,7 +24,7 @@ export const ClinicContacts: React.FC<IClinicContactsProps> = ({ clinic, withHea
                     title="Как нас найти и куда звонить"
                     description={
                         compact
-                            ? 'Два ресепшена в одном здании. Звоните на любой — администратор запишет к нужному врачу.'
+                            ? 'Два ресепшена в одном здании. Звоните на любой — администратор запишет к нужному специалисту.'
                             : `Два помещения с отдельными ресепшенами в одном здании: ${clinic.city}, ${clinic.street}.`
                     }
                 />
@@ -34,7 +34,7 @@ export const ClinicContacts: React.FC<IClinicContactsProps> = ({ clinic, withHea
                 <div className={styles.notice}>
                     <Icon name="phone" size={20} />
                     <p>
-                        <strong>Звоните на любой ресепшен</strong> — администратор запишет к нужному врачу
+                        <strong>Звоните на любой ресепшен</strong> — администратор запишет к нужному специалисту
                         и подскажет, в какое помещение подойти.
                     </p>                </div>
             )}

@@ -1,0 +1,88 @@
+.page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 24px var(--gutter);
+    background:
+        radial-gradient(700px 400px at 100% 0%, rgba(48, 181, 173, 0.22), transparent 70%),
+        radial-gradient(600px 400px at 0% 100%, rgba(95, 171, 67, 0.12), transparent 70%),
+        var(--c-bg);
+}
+
+.card {
+    width: 100%;
+    max-width: 420px;
+    padding: 36px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-lg);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-md);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+}
+
+.name {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--c-teal-ink);
+}
+
+.plus {
+    color: var(--c-amber);
+}
+
+.caption {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--c-muted);
+}
+
+.title {
+    margin-top: 28px;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.form button {
+    margin-top: 4px;
+}
+
+.error {
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: #fbeceb;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #b23b33;
+}
+
+.note {
+    margin-top: 20px;
+    font-size: 0.85rem;
+    color: var(--c-muted);
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .card {
+        padding: 26px 22px;
+    }
+}

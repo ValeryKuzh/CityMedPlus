@@ -1,0 +1,86 @@
+.picker {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dropzone {
+    position: relative;
+    border-radius: 16px;
+    outline: 2px dashed transparent;
+    outline-offset: 4px;
+    transition: outline-color 0.2s ease;
+}
+
+.dropzoneActive {
+    outline-color: var(--c-teal);
+}
+
+.photo {
+    aspect-ratio: 4 / 5;
+    border-radius: 16px;
+}
+
+/* Подсказка поверх фото — появляется при наведении и при перетаскивании файла */
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    border-radius: 16px;
+    background: rgba(9, 52, 49, 0.62);
+    font-weight: 700;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.overlay:hover,
+.overlay:focus-visible,
+.dropzoneActive .overlay {
+    opacity: 1;
+}
+
+.overlayHint {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.status {
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--c-teal-soft);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--c-teal-ink);
+}
+
+.error {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #b23b33;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hint {
+    font-size: 0.82rem;
+    color: var(--c-muted);
+}

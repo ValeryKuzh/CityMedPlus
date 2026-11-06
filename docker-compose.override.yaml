@@ -2,11 +2,12 @@
 # к docker-compose.yaml при обычном `docker compose ...` (без -f).
 #
 #   docker compose up -d --build                    — всё в контейнерах
-#   docker compose up -d doctor-db identity-db      — только БД; сервисы запускаются из IDE (dotnet run)
+#   docker compose up -d doctor-db identity-db storage  — только БД и хранилище; сервисы запускаются из IDE (dotnet run)
 
 x-dev-api-environment: &dev-api-environment
   ASPNETCORE_ENVIRONMENT: Development
-  CorsSettings__AllowedOrigins: http://localhost:3000;http://127.0.0.1:3000
+  # 3000 — сайт (npm run dev), 3001 — админка (npm run dev:admin)
+  CorsSettings__AllowedOrigins: http://localhost:3000;http://127.0.0.1:3000;http://localhost:3001;http://127.0.0.1:3001
 
 services:
   doctor-db:
@@ -24,9 +25,40 @@ services:
     environment:
       <<: *dev-api-environment
       Database__SeedDemoData: "true"
+      # Фото открываются в браузере напрямую из MinIO; бакет создаётся сам при старте
+      Storage__PublicBaseUrl: http://localhost:${STORAGE_PORT:-9000}
+      Storage__InitializeBucket: "true"
 
   identity-api:
     ports:
       - "${IDENTITY_API_PORT:-5001}:8080"
     environment:
       <<: *dev-api-environment
+
+  catalog-db:
+    ports:
+      - "${CATALOG_DB_PORT:-54322}:5432"
+
+  catalog-api:
+    ports:
+      - "${CATALOG_API_PORT:-5002}:8080"
+    environment:
+      <<: *dev-api-environment
+      Database__SeedDemoData: "true"
+
+  booking-db:
+    ports:
+      - "${BOOKING_DB_PORT:-54323}:5432"
+
+  booking-api:
+    ports:
+      - "${BOOKING_API_PORT:-5003}:8080"
+    environment:
+      <<: *dev-api-environment
+      Database__SeedDemoData: "true"
+
+  storage:
+    ports:
+      # 9000 — S3 API (файлы по прямым ссылкам), 9001 — веб-консоль MinIO (логин и пароль из Storage/.env)
+      - "${STORAGE_PORT:-9000}:9000"
+      - "${STORAGE_CONSOLE_PORT:-9001}:9001"

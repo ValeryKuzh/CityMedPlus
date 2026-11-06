@@ -4,7 +4,7 @@ import type { QualificationCode } from './qualification-code';
 
 /** DoctorDetailsResponse из Doctor API — страница врача. */
 export interface IDoctorDetails extends IDoctorSummary {
-    /** Текст для отображения, например «Врач высшей категории» (пусто, если категории нет) */
+    /** Текст для отображения, например «Высшая категория» (пусто, если категории нет) */
     qualification: string;
     qualificationCode: QualificationCode;
     careerStartYear: number;
@@ -12,6 +12,5 @@ export interface IDoctorDetails extends IDoctorSummary {
     /** Дата в формате ГГГГ-ММ-ДД */
     dateOfBirth: string;
     description?: string | null;
-    isActive: boolean;
     specialties: ISpecialty[];
 }

@@ -38,4 +38,11 @@ public interface IDoctorService
     /// </summary>
     /// <exception cref="NotFoundException">Врач не найден.</exception>
     Task DeleteAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Удаляет врача насовсем: карточку, связи со специальностями и фото из хранилища.
+    /// Отменить нельзя — чтобы временно убрать врача с сайта, есть <see cref="DeleteAsync"/>.
+    /// </summary>
+    /// <exception cref="NotFoundException">Врач не найден.</exception>
+    Task DeletePermanentlyAsync(int id, CancellationToken cancellationToken = default);
 }

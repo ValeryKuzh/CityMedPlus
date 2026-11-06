@@ -22,6 +22,7 @@ public static class DependencyInjection
 
         // Scoped — в рамках HTTP-запроса, вместе с DbContext, через который работают репозитории
         services.AddScoped<IDoctorService, DoctorService>();
+        services.AddScoped<IDoctorPhotoService, DoctorPhotoService>();
         services.AddScoped<ISpecialtyService, SpecialtyService>();
 
         return services;

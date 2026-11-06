@@ -13,7 +13,7 @@ interface IPhonesMenuProps {
 export const PhonesMenu: React.FC<IPhonesMenuProps> = ({ locations }) => {
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
-    const mainPhone = locations[0]?.phones[0];
+    const mainPhone = (locations.find((location) => location.isMain) ?? locations[0])?.phones[0];
 
     // Закрытие по клику вне меню и по Escape
     useEffect(() => {
@@ -62,7 +62,7 @@ export const PhonesMenu: React.FC<IPhonesMenuProps> = ({ locations }) => {
                 <div className={styles.dropdown} role="dialog" aria-label="Телефоны центра">
                     <div className={styles.head}>
                         <strong className={styles.title}>Телефоны центра</strong>
-                        <p className={styles.hint}>Звоните на любой ресепшен — администратор запишет к нужному врачу.</p>
+                        <p className={styles.hint}>Звоните на любой ресепшен — администратор запишет к нужному специалисту.</p>
                     </div>
 
                     <div className={styles.groups}>

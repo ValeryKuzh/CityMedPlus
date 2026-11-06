@@ -29,6 +29,7 @@ export const CLINIC: ClinicInfo = {
         {
             id: 'room-53',
             index: 2,
+            isMain: true,
             title: 'Помещение 53',
             shortTitle: 'пом. 53',
             hours: 'Пн–Сб: 8:00–20:00',
@@ -45,5 +46,5 @@ export const CLINIC: ClinicInfo = {
     ],
 };
 
-/** Номер, который показываем крупно, когда место есть только для одного. */
-export const MAIN_PHONE = CLINIC.locations[0].phones[0];
+/** Номер, который показываем крупно, когда место есть только для одного, — городской главного помещения. */
+export const MAIN_PHONE = (CLINIC.locations.find((location) => location.isMain) ?? CLINIC.locations[0]).phones[0];

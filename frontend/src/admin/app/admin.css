@@ -1,0 +1,65 @@
+/* Общие стили админки поверх токенов и кнопок сайта (src/app/styles.css). */
+
+body {
+    background: var(--c-bg);
+}
+
+/* Поля ввода — единый вид во всех формах админки */
+.admin-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-sm);
+    background: var(--c-surface);
+    font: inherit;
+    font-size: 0.97rem;
+    color: var(--c-ink);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-input::placeholder {
+    color: #92a3a1;
+}
+
+.admin-input:focus {
+    border-color: var(--c-teal);
+    box-shadow: 0 0 0 4px rgba(48, 181, 173, 0.15);
+}
+
+.admin-input[aria-invalid='true'] {
+    border-color: #c8463d;
+}
+
+.admin-input[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 4px rgba(200, 70, 61, 0.12);
+}
+
+textarea.admin-input {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+select.admin-input {
+    cursor: pointer;
+}
+
+/* Кнопка-предупреждение (скрыть, выйти) — нейтральная, без «опасного» красного там, где действие обратимо */
+.btn--danger {
+    background: transparent;
+    color: #b23b33;
+    border-color: rgba(178, 59, 51, 0.3);
+}
+
+.btn--danger:hover {
+    background: #fbeceb;
+    border-color: #b23b33;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}

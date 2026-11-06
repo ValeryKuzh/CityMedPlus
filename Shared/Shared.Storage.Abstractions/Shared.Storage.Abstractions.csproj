@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Абстракции файлового хранилища без зависимости от конкретного провайдера (S3, MinIO, диск).
+      На этот проект ссылается слой Application; реализация для S3 живёт в Shared.Storage.
+    -->
+
+    <PropertyGroup>
+        <RootNamespace>Shared.Storage</RootNamespace>
+    </PropertyGroup>
+
+</Project>

@@ -1,8 +1,10 @@
 using Doctor.Application.Doctors.Interfaces;
+using Doctor.Application.Doctors.Photos;
 using Doctor.Contracts.Doctors.Requests;
 using Doctor.Contracts.Doctors.Responses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Application.Exceptions;
 using Shared.Web.Authorization;
 
 namespace Doctor.API.Controllers;
@@ -16,14 +18,19 @@ namespace Doctor.API.Controllers;
 public class DoctorsController : ControllerBase
 {
     private readonly IDoctorService _doctorService;
+    private readonly IDoctorPhotoService _photoService;
     private readonly IAuthorizationService _authorizationService;
 
     /// <summary>
     /// Создаёт контроллер врачей.
     /// </summary>
-    public DoctorsController(IDoctorService doctorService, IAuthorizationService authorizationService)
+    public DoctorsController(
+        IDoctorService doctorService,
+        IDoctorPhotoService photoService,
+        IAuthorizationService authorizationService)
     {
         _doctorService = doctorService;
+        _photoService = photoService;
         _authorizationService = authorizationService;
     }
 
@@ -139,6 +146,78 @@ public class DoctorsController : ControllerBase
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         await _doctorService.DeleteAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Удаляет врача насовсем: карточку, связи со специальностями и фото. Отменить нельзя.
+    /// Чтобы временно убрать врача с сайта, используйте DELETE /api/doctors/{id}.
+    /// </summary>
+    /// <param name="id">Идентификатор врача.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <response code="404">Врач не найден.</response>
+    [HttpDelete("{id:int:min(1)}/permanent")]
+    [Authorize(Policy = AppPolicies.ContentManagement)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeletePermanently(int id, CancellationToken cancellationToken)
+    {
+        await _doctorService.DeletePermanentlyAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Загружает фото врача (JPEG, PNG или WebP до 5 МБ) и ставит его в карточку.
+    /// Прежнее фото из хранилища удаляется.
+    /// </summary>
+    /// <param name="id">Идентификатор врача.</param>
+    /// <param name="file">Файл изображения (поле формы <c>file</c>).</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <response code="400">Файл не передан, пустой, слишком большой или не изображение.</response>
+    /// <response code="404">Врач не найден.</response>
+    [HttpPost("{id:int:min(1)}/photo")]
+    [Authorize(Policy = AppPolicies.ContentManagement)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(DoctorPhotoRules.MaxRequestSizeBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = DoctorPhotoRules.MaxRequestSizeBytes)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(DoctorDetailsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DoctorDetailsResponse>> UploadPhoto(
+        int id,
+        IFormFile? file,
+        CancellationToken cancellationToken)
+    {
+        // Без файла ASP.NET передаёт null, не добавляя ошибку модели, — проверяем сами
+        if (file is null)
+        {
+            throw new ValidationException(DoctorPhotoRules.FormFieldName, "Выберите файл изображения.");
+        }
+
+        await using var stream = file.OpenReadStream();
+        await _photoService.SetPhotoAsync(id, stream, cancellationToken);
+        return Ok(await _doctorService.GetDoctorDetailsByIdAsync(id, cancellationToken));
+    }
+
+    /// <summary>
+    /// Убирает фото врача — на сайте будут показаны инициалы.
+    /// </summary>
+    /// <param name="id">Идентификатор врача.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <response code="404">Врач не найден.</response>
+    [HttpDelete("{id:int:min(1)}/photo")]
+    [Authorize(Policy = AppPolicies.ContentManagement)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeletePhoto(int id, CancellationToken cancellationToken)
+    {
+        await _photoService.RemovePhotoAsync(id, cancellationToken);
         return NoContent();
     }
 }

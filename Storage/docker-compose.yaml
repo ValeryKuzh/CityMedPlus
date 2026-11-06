@@ -1,0 +1,27 @@
+# Файловое хранилище S3 (MinIO): фото врачей, позже — картинки новостей и т.п.
+# Подключается из корневого docker-compose.yaml (include). Переменные ${...}:
+#   Storage/.env — логин и пароль администратора MinIO, шаблон: Storage/.env.example
+#
+# Образ: официальные образы MinIO в публичных реестрах больше не выходят (с конца 2025 года),
+# поэтому берём сборку MinIO от Chainguard. Бесплатно у них доступен только тег latest —
+# закрепляем образ по digest, чтобы версия не менялась сама. Обновление: docker pull
+# cgr.dev/chainguard/minio:latest и новый digest из `docker inspect` сюда.
+# Сервисы работают со стандартным S3 API, так что MinIO можно заменить на любое S3-хранилище
+# (Yandex Object Storage, RustFS, SeaweedFS) — меняются только настройки Storage__* у сервисов.
+
+services:
+  storage:
+    container_name: citymedplus_storage
+    # MinIO RELEASE.2026-10-23T20-06-51Z
+    image: cgr.dev/chainguard/minio@sha256:cee9a8e35885e93f14b3cb32960e5017aff74e2adfb52ba87c65003b0163886b
+    restart: unless-stopped
+    command: [ "server", "/data", "--console-address", ":9001" ]
+    environment:
+      MINIO_ROOT_USER: ${STORAGE_ROOT_USER:?задайте STORAGE_ROOT_USER в Storage/.env}
+      MINIO_ROOT_PASSWORD: ${STORAGE_ROOT_PASSWORD:?задайте STORAGE_ROOT_PASSWORD в Storage/.env}
+    volumes:
+      - storage_data:/data
+    # Healthcheck не задан: в образе нет curl/mc. Сервисы сами повторяют подключение при старте.
+
+volumes:
+  storage_data:

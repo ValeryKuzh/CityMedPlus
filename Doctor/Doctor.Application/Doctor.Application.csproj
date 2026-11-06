@@ -2,18 +2,21 @@
 
     <!--
       Бизнес-логика микросервиса врачей.
-      Не зависит от EF Core и БД: работает через абстракции из Shared.Persistence.Abstractions,
-      реализации которых регистрирует слой Persistence.
+      Не зависит от EF Core, БД и файлового хранилища: работает через абстракции из
+      Shared.Persistence.Abstractions и Shared.Storage.Abstractions. Реализации регистрируют
+      слой Persistence (репозитории) и API (хранилище S3).
     -->
 
     <ItemGroup>
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+      <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\..\Shared\Shared.Application\Shared.Application.csproj" />
       <ProjectReference Include="..\..\Shared\Shared.Extensions\Shared.Extensions.csproj" />
       <ProjectReference Include="..\..\Shared\Shared.Persistence.Abstractions\Shared.Persistence.Abstractions.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Storage.Abstractions\Shared.Storage.Abstractions.csproj" />
       <ProjectReference Include="..\Doctor.Contracts\Doctor.Contracts.csproj" />
       <ProjectReference Include="..\Doctor.Domain\Doctor.Domain.csproj" />
     </ItemGroup>

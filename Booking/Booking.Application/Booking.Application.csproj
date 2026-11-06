@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Бизнес-логика записи: расписание смен, подбор свободного времени без «дыр»,
+      записи с лимитами против накруток, лист ожидания.
+      Не зависит от EF Core и HTTP: данные — через Shared.Persistence.Abstractions,
+      услуги и специалисты — через интерфейсы ICatalogDirectory / IDoctorDirectory (их реализует Infrastructure).
+    -->
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+      <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Shared\Shared.Application\Shared.Application.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Extensions\Shared.Extensions.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Persistence.Abstractions\Shared.Persistence.Abstractions.csproj" />
+      <ProjectReference Include="..\Booking.Contracts\Booking.Contracts.csproj" />
+      <ProjectReference Include="..\Booking.Domain\Booking.Domain.csproj" />
+    </ItemGroup>
+
+</Project>

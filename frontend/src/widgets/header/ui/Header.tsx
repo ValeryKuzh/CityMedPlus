@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ROUTES, SITE_SECTIONS, type ClinicInfo } from '@/shared/config';
 import { Icon } from '@/shared/ui/icon';
 import { PhonesMenu } from './PhonesMenu';
@@ -10,10 +10,10 @@ interface IHeaderProps {
 }
 
 const NAV_ITEMS = [
-    SITE_SECTIONS.services,
+    SITE_SECTIONS.directions,
     SITE_SECTIONS.doctors,
     SITE_SECTIONS.prices,
-    SITE_SECTIONS.analyses,
+    SITE_SECTIONS.news,
     SITE_SECTIONS.about,
     SITE_SECTIONS.contacts,
 ];
@@ -21,6 +21,10 @@ const NAV_ITEMS = [
 export const Header: React.FC<IHeaderProps> = ({ clinic }) => {
     const [menuOpen, setMenuOpen] = useState(false);
     const closeMenu = () => setMenuOpen(false);
+    // На главной подсвечиваем пункт меню той секции, до которой долистали
+    const { pathname } = useLocation();
+    // /directions/analizy — это пункт «Анализы», а не «Направления»: точное совпадение важнее префикса
+    const hasExactItem = NAV_ITEMS.some((item) => item.path === pathname);
     const rooms = clinic.locations.map((location) => location.shortTitle.replace('пом. ', '')).join(' и ');
 
     return (
@@ -59,7 +63,9 @@ export const Header: React.FC<IHeaderProps> = ({ clinic }) => {
                             <NavLink
                                 key={item.id}
                                 to={item.path}
-                                className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
+                                className={({ isActive }) =>
+                                    `${styles.navLink} ${isActive && (!hasExactItem || item.path === pathname) ? styles.navLinkActive : ''}`
+                                }
                             >
                                 {item.title}
                             </NavLink>

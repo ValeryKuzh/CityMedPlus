@@ -6,10 +6,10 @@ public enum DbQualification
 {
     [Description("")]
     None,
-    [Description("Врач высшей категории")]
+    [Description("Высшая категория")]
     Highest,
-    [Description("Врач первой категории")]
+    [Description("Первая категория")]
     First,
-    [Description("Врач второй категории")]
+    [Description("Вторая категория")]
     Second
 }

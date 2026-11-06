@@ -1,0 +1,129 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.grid3 {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 14px;
+}
+
+.presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: -6px;
+}
+
+.preset {
+    height: 32px;
+    padding: 0 12px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--c-ink);
+    cursor: pointer;
+}
+
+.preset:hover {
+    border-color: var(--c-teal);
+}
+
+.presetOn,
+.presetOn:hover {
+    border-color: var(--c-teal-ink);
+    background: var(--c-teal-ink);
+    color: #fff;
+}
+
+.alert {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: #fbeceb;
+    font-weight: 600;
+    color: #b23b33;
+}
+
+.note {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: #fdf6ea;
+    font-size: 0.9rem;
+    color: #7a5208;
+}
+
+.muted {
+    font-size: 0.88rem;
+    color: var(--c-muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.right {
+    margin-left: auto;
+}
+
+.times {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+}
+
+.time {
+    height: 38px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-sm);
+    background: var(--c-surface);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-ink);
+    cursor: pointer;
+}
+
+.time:hover {
+    border-color: var(--c-teal);
+}
+
+.timeOn,
+.timeOn:hover {
+    border-color: var(--c-amber);
+    background: var(--c-amber);
+    color: #fff;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.checkbox input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--c-teal-deep);
+}
+
+@media (max-width: 560px) {
+    .grid2,
+    .grid3 {
+        grid-template-columns: 1fr;
+    }
+}

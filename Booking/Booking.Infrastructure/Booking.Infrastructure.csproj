@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Связь с другими микросервисами: услуги из Catalog API и специалисты из Doctor API (HTTP + кеш в памяти).
+    -->
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.Http" />
+      <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
+      <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Booking.Application\Booking.Application.csproj" />
+    </ItemGroup>
+
+</Project>

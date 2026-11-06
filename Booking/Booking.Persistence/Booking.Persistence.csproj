@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Слой доступа к данным записи (EF Core + PostgreSQL). Все типы internal;
+      наружу видны только методы регистрации и подготовки БД.
+      Пересечения смен и записей запрещены ограничениями БД (EXCLUDE USING gist) —
+      это последняя защита от двойной записи при одновременных запросах.
+    -->
+
+    <ItemGroup>
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Shared\Shared.Application\Shared.Application.csproj" />
+        <ProjectReference Include="..\..\Shared\Shared.Persistence\Shared.Persistence.csproj" />
+        <ProjectReference Include="..\Booking.Domain\Booking.Domain.csproj" />
+    </ItemGroup>
+
+</Project>

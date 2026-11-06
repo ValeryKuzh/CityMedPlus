@@ -1,0 +1,52 @@
+# Микросервис каталога услуг: БД → migrator (миграции, затем выход) → API.
+# Подключается из корневого docker-compose.yaml (include). Переменные ${...}:
+#   Catalog/.env — секреты этого сервиса (DB_*), шаблон: Catalog/.env.example
+#   .env в корне — общие для окружения (JWT_SIGNING_KEY, CORS_ALLOWED_ORIGINS, REGISTRY, IMAGE_TAG)
+
+services:
+  catalog-db:
+    extends:
+      file: ../docker/postgres.yaml
+      service: postgres
+    container_name: catalog_postgres_db
+    environment:
+      POSTGRES_DB: ${DB_NAME:?задайте DB_NAME в Catalog/.env}
+      POSTGRES_USER: ${DB_USER:?задайте DB_USER в Catalog/.env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?задайте DB_PASSWORD в Catalog/.env}
+    volumes:
+      - catalog_postgres_data:/var/lib/postgresql/data
+
+  catalog-migrator:
+    container_name: catalog_migrator
+    image: ${REGISTRY:-citymedplus}/catalog-migrator:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: Catalog/Catalog.API/Dockerfile
+      target: migrator
+    restart: "no"
+    environment:
+      ConnectionStrings__CatalogDb: &connection-string Host=catalog-db;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+
+  catalog-api:
+    container_name: catalog_api
+    image: ${REGISTRY:-citymedplus}/catalog-api:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: Catalog/Catalog.API/Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__CatalogDb: *connection-string
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?задайте JWT_SIGNING_KEY в .env}
+      CorsSettings__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-https://citymedplus.by;https://admin.citymedplus.by}
+      # Миграции применяет catalog-migrator
+      Database__ApplyMigrationsOnStartup: "false"
+    depends_on:
+      catalog-migrator:
+        condition: service_completed_successfully
+
+volumes:
+  catalog_postgres_data:

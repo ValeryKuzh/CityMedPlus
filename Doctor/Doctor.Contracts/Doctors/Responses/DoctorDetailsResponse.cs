@@ -5,7 +5,7 @@ namespace Doctor.Contracts.Doctors.Responses;
 /// <summary>Подробная информация о враче.</summary>
 public record DoctorDetailsResponse : DoctorSummaryResponse
 {
-    /// <summary>Квалификационная категория (текстом, для отображения), например "Врач высшей категории".</summary>
+    /// <summary>Квалификационная категория (текстом, для отображения), например "Высшая категория".</summary>
     public required string Qualification { get; init; }
 
     /// <summary>Квалификационная категория (кодом, для форм редактирования).</summary>
@@ -22,9 +22,6 @@ public record DoctorDetailsResponse : DoctorSummaryResponse
 
     /// <summary>Описание / биография.</summary>
     public string? Description { get; init; }
-
-    /// <summary>Работает ли врач в клинике.</summary>
-    public required bool IsActive { get; init; }
 
     /// <summary>Специальности врача (по алфавиту).</summary>
     public IReadOnlyList<SpecialtyResponse> Specialties { get; init; } = [];

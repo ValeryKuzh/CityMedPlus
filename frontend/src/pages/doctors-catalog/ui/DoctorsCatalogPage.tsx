@@ -10,7 +10,7 @@ export const DoctorsCatalogPage: React.FC = () => (
     <>
         <PageIntro
             title={SITE_SECTIONS.doctors.title}
-            lead="Опытные врачи с квалификационными категориями. Выберите специалиста, чтобы узнать о нём подробнее и записаться."
+            lead="Врачи и медицинские сёстры с квалификационными категориями. Выберите специалиста, чтобы узнать о нём подробнее и записаться."
             icon={<Icon name={SITE_SECTIONS.doctors.icon} size={30} />}
             aside={
                 <Link to={ROUTES.appointment} className="btn btn--accent">

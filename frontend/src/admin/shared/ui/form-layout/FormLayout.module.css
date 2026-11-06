@@ -1,0 +1,310 @@
+/* Общая раскладка форм админки: основная колонка + боковая с публикацией и кнопками. */
+.form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 20px;
+    align-items: start;
+}
+
+.main,
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.side {
+    position: sticky;
+    top: 24px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+}
+
+.cardTitle {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.cardHint {
+    margin-top: -10px;
+    font-size: 0.88rem;
+    color: var(--c-muted);
+}
+
+.grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Переключатель «Показывать на сайте» */
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+}
+
+.toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.toggleTrack {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    border-radius: var(--radius-pill);
+    background: #c9d4d2;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+.toggleTrack::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease;
+}
+
+.toggle input:checked + .toggleTrack {
+    background: var(--c-teal-deep);
+}
+
+.toggle input:checked + .toggleTrack::after {
+    transform: translateX(20px);
+}
+
+.toggle input:focus-visible + .toggleTrack {
+    outline: 3px solid var(--c-amber);
+    outline-offset: 2px;
+}
+
+.toggleHint {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--c-muted);
+}
+
+/* Флажок */
+.checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.checkbox input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--c-teal-deep);
+    flex-shrink: 0;
+}
+
+.checkboxHint {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--c-muted);
+}
+
+/* Быстрый выбор значения чипами */
+.presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.preset {
+    height: 32px;
+    padding: 0 12px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--c-ink);
+}
+
+.preset:hover {
+    border-color: var(--c-teal);
+}
+
+.presetActive,
+.presetActive:hover {
+    border-color: var(--c-teal-ink);
+    background: var(--c-teal-ink);
+    color: #fff;
+}
+
+/* Поле с подписью-единицей справа: «руб.», «мин» */
+.withUnit {
+    position: relative;
+}
+
+.withUnit input {
+    padding-right: 56px;
+}
+
+.unit {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--c-muted);
+    pointer-events: none;
+}
+
+.danger {
+    padding-top: 6px;
+    border-top: 1px solid var(--c-line);
+}
+
+@media (max-width: 1100px) {
+    .form {
+        grid-template-columns: 1fr;
+    }
+
+    .side {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .grid2 {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+
+/* ---------- Обвязка страниц правки ---------- */
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--c-muted);
+}
+
+.back:hover {
+    color: var(--c-teal-deep);
+}
+
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: #fbeceb;
+    font-weight: 600;
+    color: #b23b33;
+}
+
+.state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 56px 24px;
+    border: 1px dashed var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    color: var(--c-muted);
+    text-align: center;
+}
+
+/* Предпросмотр «как на сайте» */
+.preview {
+    margin: 0;
+    padding: 0 4px;
+    list-style: none;
+    border-radius: var(--radius-sm);
+    background: var(--c-bg);
+}
+
+.previewEmpty {
+    padding: 18px;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+    text-align: center;
+}
+
+.checkboxCenter {
+    align-self: center;
+}
+
+.note {
+    font-size: 0.88rem;
+    color: var(--c-muted);
+}
+
+/* Список ссылок внутри карточки (врачи направления) */
+.linkList {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-sm);
+}
+
+.linkList li + li {
+    border-top: 1px solid var(--c-line);
+}
+
+.linkItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    color: var(--c-ink);
+}
+
+.linkItem:hover {
+    background: #fafcfb;
+    color: var(--c-teal-deep);
+}
+
+.linkHint {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--c-muted);
+}
+
+.cardHint a {
+    font-weight: 700;
+    color: var(--c-teal-deep);
+}

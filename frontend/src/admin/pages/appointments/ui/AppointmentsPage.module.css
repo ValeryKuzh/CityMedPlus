@@ -1,0 +1,357 @@
+.message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--c-green-soft);
+    font-weight: 600;
+    color: var(--c-green-deep);
+}
+
+.messageError {
+    background: #fbeceb;
+    color: #b23b33;
+}
+
+.messageClose {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.muted {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--c-muted);
+}
+
+.error {
+    font-weight: 600;
+    color: #b23b33;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.segmented {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+}
+
+.segment {
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--c-muted);
+    cursor: pointer;
+}
+
+.segment:hover {
+    color: var(--c-ink);
+}
+
+.segmentOn,
+.segmentOn:hover {
+    background: var(--c-teal-ink);
+    color: #fff;
+}
+
+.filter {
+    width: auto;
+    min-width: 220px;
+}
+
+.search {
+    position: relative;
+    flex: 1 1 220px;
+    max-width: 300px;
+}
+
+.search input {
+    padding-left: 42px;
+}
+
+.searchIcon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    color: var(--c-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--c-ink);
+    cursor: pointer;
+}
+
+.tabOn {
+    border-color: var(--c-teal-ink);
+    background: var(--c-teal-ink);
+    color: #fff;
+}
+
+.tabCount {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: rgba(0, 0, 0, 0.06);
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+.tabOn .tabCount {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.tabCountHot {
+    background: var(--c-amber);
+    color: #fff;
+}
+
+.state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 56px 24px;
+    border: 1px dashed var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    color: var(--c-muted);
+    text-align: center;
+}
+
+.days {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: opacity 0.2s ease;
+}
+
+.stale {
+    opacity: 0.6;
+}
+
+.dayTitle {
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.dayTitle::first-letter {
+    text-transform: uppercase;
+}
+
+.rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    overflow: hidden;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 90px minmax(160px, 1fr) minmax(180px, 1.3fr) 140px auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+}
+
+.row + .row {
+    border-top: 1px solid var(--c-line);
+}
+
+.rowCancelled > :not(.actions) {
+    opacity: 0.5;
+}
+
+.time {
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.time .muted {
+    display: inline;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.patient,
+.service,
+.statusCell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.phone {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-teal-deep);
+    white-space: nowrap;
+}
+
+.comment {
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--c-muted);
+}
+
+.status {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.statusPending {
+    background: #fdf1dc;
+    color: #8a5a06;
+}
+
+.statusConfirmed {
+    background: var(--c-green-soft);
+    color: var(--c-green-deep);
+}
+
+.statusCancelled {
+    background: #edf0ef;
+    color: var(--c-muted);
+}
+
+.source {
+    font-size: 0.75rem;
+    color: var(--c-muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+/* ---------- Лист ожидания после отмены ---------- */
+.matches {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 16px 18px;
+    border: 1.5px solid var(--c-amber);
+    border-radius: var(--radius);
+    background: #fffaf1;
+}
+
+.matchesHead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #7a5208;
+}
+
+.matchList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.matchRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--c-surface);
+}
+
+.matchRow > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+}
+
+.matchSlots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+@media (max-width: 1100px) {
+    .row {
+        grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .statusCell {
+        grid-column: 2;
+    }
+
+    .actions {
+        grid-column: 3;
+    }
+}
+
+@media (max-width: 640px) {
+    .row {
+        grid-template-columns: 1fr;
+    }
+
+    .statusCell,
+    .actions {
+        grid-column: auto;
+        justify-content: flex-start;
+    }
+}

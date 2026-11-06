@@ -6,21 +6,21 @@ export const SITE_SECTIONS = {
         id: 'appointment',
         path: ROUTES.appointment,
         title: 'Запись на приём',
-        description: 'Выберите врача и удобное время — администратор подтвердит запись звонком.',
+        description: 'Выберите специалиста и удобное время — администратор подтвердит запись звонком.',
         icon: 'calendar',
     },
-    services: {
-        id: 'services',
-        path: ROUTES.services,
-        title: 'Услуги',
-        description: 'Консультации, диагностика и лечение по 12 направлениям.',
+    directions: {
+        id: 'directions',
+        path: ROUTES.directions,
+        title: 'Направления',
+        description: 'Анализы, кардиология, гинекология, стоматология и ещё 5 направлений — специалисты, услуги и цены.',
         icon: 'stethoscope',
     },
     doctors: {
         id: 'doctors',
         path: ROUTES.doctors,
         title: 'Специалисты',
-        description: 'Врачи с опытом, категориями и честными отзывами.',
+        description: 'Врачи и медсёстры с опытом, категориями и честными отзывами.',
         icon: 'doctor',
     },
     prices: {
@@ -32,7 +32,8 @@ export const SITE_SECTIONS = {
     },
     analyses: {
         id: 'analyses',
-        path: ROUTES.analyses,
+        // Анализы — одно из направлений: ведём на его страницу
+        path: `${ROUTES.directions}/analizy`,
         title: 'Анализы',
         description: 'Лабораторная диагностика, результаты — на электронную почту.',
         icon: 'flask',
@@ -55,7 +56,7 @@ export const SITE_SECTIONS = {
         id: 'news',
         path: ROUTES.news,
         title: 'Новости',
-        description: 'Акции, новые врачи и полезные статьи.',
+        description: 'Акции, новые специалисты и полезные статьи.',
         icon: 'news',
     },
     contacts: {

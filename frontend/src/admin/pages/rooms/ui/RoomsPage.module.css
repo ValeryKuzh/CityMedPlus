@@ -1,0 +1,108 @@
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--c-muted);
+}
+
+.back:hover {
+    color: var(--c-teal-deep);
+}
+
+.addForm {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 360px) auto;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.group {
+    margin-bottom: 20px;
+}
+
+.groupTitle {
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-teal-deep);
+}
+
+.empty {
+    color: var(--c-muted);
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    overflow: hidden;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+}
+
+.row + .row {
+    border-top: 1px solid var(--c-line);
+}
+
+.rowOff .info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.doctors {
+    font-size: 0.85rem;
+    color: var(--c-muted);
+}
+
+.doctors a {
+    font-weight: 600;
+    color: var(--c-teal-deep);
+}
+
+.title {
+    color: var(--c-muted);
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+}
+
+.badge {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: #edf0ef;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--c-muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+@media (max-width: 760px) {
+    .addForm,
+    .row {
+        grid-template-columns: 1fr;
+    }
+}

@@ -37,3 +37,24 @@ services:
       - "127.0.0.1:${IDENTITY_API_PORT:-5001}:8080"
     environment:
       <<: *prod-api-environment
+
+  catalog-api:
+    <<: *prod-api
+    ports:
+      - "127.0.0.1:${CATALOG_API_PORT:-5002}:8080"
+    environment:
+      <<: *prod-api-environment
+
+  booking-api:
+    <<: *prod-api
+    ports:
+      - "127.0.0.1:${BOOKING_API_PORT:-5003}:8080"
+    environment:
+      <<: *prod-api-environment
+
+  storage:
+    <<: *prod-api
+    ports:
+      # Только локально: прокси отдаёт файлы по STORAGE_PUBLIC_URL, например location /media/ → 127.0.0.1:9000/.
+      # Консоль MinIO (9001) наружу не публикуется — при необходимости через SSH-туннель.
+      - "127.0.0.1:${STORAGE_PORT:-9000}:9000"

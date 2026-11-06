@@ -1,7 +1,7 @@
 export const ROUTES = {
     home: '/',
     appointment: '/appointment',
-    services: '/services',
+    directions: '/directions',
     doctors: '/doctors',
     prices: '/prices',
     analyses: '/analyses',

@@ -21,15 +21,18 @@ internal class DoctorService : IDoctorService
 
     private readonly IRepository<DbDoctor> _doctorRepository;
     private readonly IRepository<DbSpecialty> _specialtyRepository;
+    private readonly IDoctorPhotoService _photoService;
     private readonly TimeProvider _timeProvider;
 
     public DoctorService(
         IRepository<DbDoctor> doctorRepository,
         IRepository<DbSpecialty> specialtyRepository,
+        IDoctorPhotoService photoService,
         TimeProvider timeProvider)
     {
         _doctorRepository = doctorRepository;
         _specialtyRepository = specialtyRepository;
+        _photoService = photoService;
         _timeProvider = timeProvider;
     }
 
@@ -49,6 +52,7 @@ internal class DoctorService : IDoctorService
                 Patronymic = d.Patronymic,
                 Position = d.Position,
                 PhotoUrl = d.PhotoUrl,
+                IsActive = d.IsActive,
             },
             cancellationToken);
 
@@ -150,6 +154,20 @@ internal class DoctorService : IDoctorService
 
         doctor.IsActive = false;
         await _doctorRepository.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task DeletePermanentlyAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var doctor = await _doctorRepository.GetAsync(new DoctorForUpdateSpecification(id), cancellationToken)
+                     ?? throw NotFoundException.For("врач", id);
+
+        var photoUrl = doctor.PhotoUrl;
+        _doctorRepository.Remove(doctor);
+        await _doctorRepository.SaveChangesAsync(cancellationToken);
+
+        // Файл — только после того, как карточка точно удалена из БД
+        await _photoService.DeleteStoredFileAsync(photoUrl);
     }
 
     /// <summary>Переносит общие поля запроса в сущность (строки нормализуются).</summary>

@@ -26,7 +26,7 @@ export const DoctorsFilters: React.FC<IDoctorsFiltersProps> = ({
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
                 placeholder="Поиск по ФИО или должности"
-                aria-label="Поиск врача"
+                aria-label="Поиск специалиста"
                 maxLength={100}
             />
             {search && (
@@ -36,14 +36,14 @@ export const DoctorsFilters: React.FC<IDoctorsFiltersProps> = ({
             )}
         </label>
 
-        <div className={styles.chips} role="group" aria-label="Специальность">
+        <div className={styles.chips} role="group" aria-label="Направление">
             <button
                 type="button"
                 className={`${styles.chip} ${specialtyId === undefined ? styles.chipActive : ''}`}
                 aria-pressed={specialtyId === undefined}
                 onClick={() => onSpecialtyChange(undefined)}
             >
-                Все врачи
+                Все специалисты
             </button>
             {specialties.map((specialty) => (
                 <button

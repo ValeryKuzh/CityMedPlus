@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <!--
+      Точка входа микросервиса записи (composition root).
+      Ссылается на Persistence и Infrastructure только ради регистрации в DI.
+    -->
+
+    <ItemGroup>
+      <ProjectReference Include="..\Booking.Application\Booking.Application.csproj" />
+      <ProjectReference Include="..\Booking.Contracts\Booking.Contracts.csproj" />
+      <ProjectReference Include="..\Booking.Infrastructure\Booking.Infrastructure.csproj" />
+      <ProjectReference Include="..\Booking.Persistence\Booking.Persistence.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Web\Shared.Web.csproj" />
+    </ItemGroup>
+
+</Project>

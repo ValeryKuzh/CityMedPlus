@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Реализация IFileStorage для S3-совместимых хранилищ: MinIO (разработка, свой сервер),
+      Yandex Object Storage, AWS S3 и т.п. Подключение — services.AddS3FileStorage(configuration).
+    -->
+
+    <ItemGroup>
+        <PackageReference Include="AWSSDK.S3" />
+        <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shared.Storage.Abstractions\Shared.Storage.Abstractions.csproj" />
+    </ItemGroup>
+
+</Project>

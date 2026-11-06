@@ -8,7 +8,7 @@ import styles from './DoctorsCatalog.module.css';
 
 const SKELETON_COUNT = 8;
 
-/** Каталог врачей с поиском и фильтром по специальности. Фильтры хранятся в URL (?q=…&specialty=…). */
+/** Каталог врачей с поиском и фильтром по направлению. Фильтры хранятся в URL (?q=…&specialty=…). */
 export const DoctorsCatalog: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const search = searchParams.get('q') ?? '';
@@ -42,7 +42,7 @@ export const DoctorsCatalog: React.FC = () => {
     const hasFilters = Boolean(search || specialtyId);
     const countLabel = useMemo(() => {
         if (!list) return '';
-        return `${list.length} ${pluralize(list.length, ['врач', 'врача', 'врачей'])}`;
+        return `${list.length} ${pluralize(list.length, ['специалист', 'специалиста', 'специалистов'])}`;
     }, [list]);
 
     return (
@@ -69,14 +69,14 @@ export const DoctorsCatalog: React.FC = () => {
                     <span className={`${styles.stateIcon} ${styles.stateIconError}`}>
                         <Icon name="alert" size={28} />
                     </span>
-                    <h2 className={styles.stateTitle}>Не удалось загрузить врачей</h2>
+                    <h2 className={styles.stateTitle}>Не удалось загрузить специалистов</h2>
                     <p className={styles.stateText}>Проверьте подключение к интернету и попробуйте ещё раз.</p>
                     <button type="button" className="btn btn--primary btn--sm" onClick={doctors.retry}>
                         Повторить
                     </button>
                 </div>
             ) : !list ? (
-                <ul className={styles.grid} aria-busy="true" aria-label="Загрузка врачей">
+                <ul className={styles.grid} aria-busy="true" aria-label="Загрузка специалистов">
                     {Array.from({ length: SKELETON_COUNT }, (_, index) => (
                         <li key={index}>
                             <DoctorCardSkeleton />
@@ -89,7 +89,7 @@ export const DoctorsCatalog: React.FC = () => {
                         <Icon name="search" size={28} />
                     </span>
                     <h2 className={styles.stateTitle}>Никого не нашли</h2>
-                    <p className={styles.stateText}>Попробуйте изменить запрос или выбрать другую специальность.</p>
+                    <p className={styles.stateText}>Попробуйте изменить запрос или выбрать другое направление.</p>
                     {hasFilters && (
                         <button type="button" className="btn btn--ghost btn--sm" onClick={resetFilters}>
                             Сбросить фильтры

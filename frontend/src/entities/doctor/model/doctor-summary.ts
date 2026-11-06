@@ -6,4 +6,6 @@ export interface IDoctorSummary {
     patronymic?: string | null;
     position: string;
     photoUrl?: string | null;
+    /** false — врач скрыт с сайта; таких API отдаёт только админке (includeInactive=true) */
+    isActive: boolean;
 }

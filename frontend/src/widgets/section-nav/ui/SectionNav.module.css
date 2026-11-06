@@ -1,85 +1,109 @@
-.nav {
-    position: sticky;
-    top: var(--header-height);
-    z-index: 90;
-    height: var(--section-nav-height);
-    background: rgba(245, 248, 247, 0.82);
-    backdrop-filter: saturate(1.5) blur(16px);
-    border-bottom: 1px solid var(--c-line);
+/* Вертикальный навигатор по секциям у правого края экрана */
+.rail {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    z-index: 80;
+    padding: 12px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: saturate(1.4) blur(14px);
+    box-shadow: 0 6px 24px rgba(18, 61, 58, 0.12);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(12px, -50%);
+    transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.inner {
-    height: 100%;
+.railVisible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(0, -50%);
 }
 
 .list {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    height: 100%;
+    flex-direction: column;
+    gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.list::-webkit-scrollbar {
-    display: none;
 }
 
 .item {
-    display: inline-flex;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(18, 61, 58, 0.28);
+    transition: height 0.25s ease, background-color 0.25s ease;
+}
+
+.item:hover .dot {
+    background: var(--c-teal);
+}
+
+.itemActive .dot,
+.itemActive:hover .dot {
+    height: 20px;
+    background: var(--c-teal-deep);
+}
+
+/* Подпись выезжает слева от точки */
+.label {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 14px);
+    display: flex;
     align-items: center;
     gap: 8px;
-    height: 38px;
-    padding: 0 16px;
+    padding: 7px 14px;
     border-radius: var(--radius-pill);
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--c-muted);
+    background: var(--c-surface);
+    box-shadow: 0 4px 16px rgba(18, 61, 58, 0.14);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--c-ink);
     white-space: nowrap;
-    transition: color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(8px, -50%);
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.item svg {
-    color: var(--c-teal);
-    transition: color 0.25s ease;
+.item:hover .label,
+.item:focus-visible .label {
+    opacity: 1;
+    transform: translate(0, -50%);
 }
 
-.item:hover {
-    color: var(--c-teal-ink);
-    background: rgba(255, 255, 255, 0.9);
+.item:focus-visible {
+    outline: none;
 }
 
-.itemActive {
-    color: #fff;
-    background: var(--c-teal-ink);
-    box-shadow: 0 6px 16px rgba(14, 79, 75, 0.22);
+.item:focus-visible .dot {
+    outline: 3px solid var(--c-amber);
+    outline-offset: 3px;
 }
 
-.itemActive svg {
-    color: var(--c-amber);
-}
-
-.itemActive:hover {
-    color: #fff;
-    background: var(--c-teal-ink);
-}
-
+/* На телефонах и планшетах навигатор не нужен: секции листаются пальцем, меню — в шапке */
 @media (max-width: 1024px) {
-    .list {
-        justify-content: flex-start;
+    .rail {
+        display: none;
     }
 }
 
-@media (max-width: 640px) {
-    .inner {
-        padding: 0;
-    }
-
-    .list {
-        padding: 0 var(--gutter);
+@media (prefers-reduced-motion: reduce) {
+    .rail,
+    .label,
+    .dot {
+        transition: none;
     }
 }

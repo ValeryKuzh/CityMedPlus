@@ -27,7 +27,8 @@
 
     /* Высота липкой шапки и полосы разделов — для отступа при прокрутке к якорю */
     --header-height: 120px; /* 44 — строка с адресом, 76 — основная полоса */
-    --section-nav-height: 56px;
+    /* Разделы главной теперь — боковой навигатор, под шапкой ничего не липнет */
+    --section-nav-height: 0px;
 
     --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --max-width: 1240px;

@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { catalogApi } from '@/entities/catalog';
 import { DoctorPhoto, doctorApi, getDoctorFullName, isNotFoundError } from '@/entities/doctor';
-import { MAIN_PHONE, ROUTES } from '@/shared/config';
-import { formatPhoneHref, pluralize, useAsyncData } from '@/shared/lib';
+import { ROUTES } from '@/shared/config';
+import { pluralize, useAsyncData } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
 import styles from './DoctorDetailsPage.module.css';
 
@@ -16,7 +17,13 @@ export const DoctorDetailsPage: React.FC = () => {
     );
     // Пока грузится другой врач, не показываем предыдущего
     const doctor = data && data.id === doctorId ? data : undefined;
-    const primaryPhone = MAIN_PHONE.number;
+
+    // Направление медцентра и специальность врача — одно и то же; ведём на страницу направления
+    const directions = useAsyncData('catalog-directions', () => catalogApi.getDirections());
+    const directionLink = (specialtyId: number) => {
+        const direction = directions.data?.find((item) => item.specialtyId === specialtyId);
+        return direction ? `${ROUTES.directions}/${direction.slug}` : `${ROUTES.doctors}?specialty=${specialtyId}`;
+    };
 
     const backLink = (
         <Link to={ROUTES.doctors} className={styles.back}>
@@ -34,12 +41,12 @@ export const DoctorDetailsPage: React.FC = () => {
                     <h1 className={styles.stateTitle}>{notFound ? 'Врач не найден' : 'Не удалось загрузить данные'}</h1>
                     <p className={styles.stateText}>
                         {notFound
-                            ? 'Возможно, специалист больше не ведёт приём. Посмотрите других врачей центра.'
+                            ? 'Возможно, специалист больше не ведёт приём. Посмотрите других специалистов центра.'
                             : 'Проверьте подключение к интернету и попробуйте ещё раз.'}
                     </p>
                     {notFound ? (
                         <Link to={ROUTES.doctors} className="btn btn--primary btn--sm">
-                            К каталогу врачей
+                            К каталогу специалистов
                         </Link>
                     ) : (
                         <button type="button" className="btn btn--primary btn--sm" onClick={retry}>
@@ -105,11 +112,11 @@ export const DoctorDetailsPage: React.FC = () => {
 
                     {doctor.specialties.length > 0 && (
                         <section className={styles.block}>
-                            <h2 className={styles.blockTitle}>Специализация</h2>
+                            <h2 className={styles.blockTitle}>Направления</h2>
                             <ul className={styles.specialties}>
                                 {doctor.specialties.map((specialty) => (
                                     <li key={specialty.id}>
-                                        <Link to={`${ROUTES.doctors}?specialty=${specialty.id}`} className={styles.specialty}>
+                                        <Link to={directionLink(specialty.id)} className={styles.specialty}>
                                             {specialty.name}
                                         </Link>
                                     </li>
@@ -120,27 +127,23 @@ export const DoctorDetailsPage: React.FC = () => {
 
                     {doctor.description && (
                         <section className={styles.block}>
-                            <h2 className={styles.blockTitle}>О враче</h2>
+                            <h2 className={styles.blockTitle}>О специалисте</h2>
                             <p className={styles.description}>{doctor.description}</p>
                         </section>
                     )}
 
                     <div className={styles.booking}>
                         <div>
-                            <strong className={styles.bookingTitle}>Записаться к врачу</strong>
-                            <p className={styles.bookingText}>Администратор перезвонит и подберёт удобное время.</p>
+                            <strong className={styles.bookingTitle}>Записаться на приём</strong>
+                            <p className={styles.bookingText}>
+                                Оставьте заявку онлайн — администратор перезвонит, подтвердит время и подскажет, в каком помещении приём.
+                            </p>
                         </div>
                         <div className={styles.bookingActions}>
                             <Link to={`${ROUTES.appointment}?doctorId=${doctor.id}`} className="btn btn--accent">
-                                Записаться
+                                Записаться онлайн
                                 <Icon name="arrowRight" />
                             </Link>
-                            {primaryPhone && (
-                                <a href={formatPhoneHref(primaryPhone)} className="btn btn--ghost">
-                                    <Icon name="phone" />
-                                    {primaryPhone}
-                                </a>
-                            )}
                         </div>
                     </div>
                 </div>

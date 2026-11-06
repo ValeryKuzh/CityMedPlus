@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Бизнес-логика каталога услуг: направления, услуги, прайс-лист.
+      Не зависит от EF Core и БД: работает через абстракции из Shared.Persistence.Abstractions,
+      реализации которых регистрирует слой Persistence.
+    -->
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Shared\Shared.Application\Shared.Application.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Extensions\Shared.Extensions.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Persistence.Abstractions\Shared.Persistence.Abstractions.csproj" />
+      <ProjectReference Include="..\Catalog.Contracts\Catalog.Contracts.csproj" />
+      <ProjectReference Include="..\Catalog.Domain\Catalog.Domain.csproj" />
+    </ItemGroup>
+
+</Project>

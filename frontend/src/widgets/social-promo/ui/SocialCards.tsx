@@ -9,7 +9,7 @@ interface ISocialCardsProps {
     socials: SocialLink[];
 }
 
-const TELEGRAM_PERKS = ['Акции и скидки', 'Новые врачи', 'Советы о здоровье'];
+const TELEGRAM_PERKS = ['Акции и скидки', 'Новые специалисты', 'Советы о здоровье'];
 
 /** Карточки Telegram-канала и Instagram — без заголовка, чтобы вставлять в любую секцию. */
 export const SocialCards: React.FC<ISocialCardsProps> = ({ socials }) => {
@@ -56,7 +56,7 @@ export const SocialCards: React.FC<ISocialCardsProps> = ({ socials }) => {
                             </span>
                             <span>
                                 <span className={styles.cardTitle}>Instagram</span>
-                                <span className={styles.cardText}>Жизнь центра и наши врачи</span>
+                                <span className={styles.cardText}>Жизнь центра и наша команда</span>
                             </span>
                             <Icon name="arrowUpRight" size={20} strokeWidth={2.2} className={styles.cardArrow} />
                         </a>

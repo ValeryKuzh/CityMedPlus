@@ -21,4 +21,7 @@ public record DoctorSummaryResponse
 
     /// <summary>Ссылка на фотографию.</summary>
     public string? PhotoUrl { get; init; }
+
+    /// <summary>Работает ли врач в клинике (false — скрыт с сайта; такие видны только с includeInactive).</summary>
+    public required bool IsActive { get; init; }
 }

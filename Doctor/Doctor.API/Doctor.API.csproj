@@ -10,6 +10,7 @@
       <ProjectReference Include="..\Doctor.Contracts\Doctor.Contracts.csproj" />
       <ProjectReference Include="..\Doctor.Persistence\Doctor.Persistence.csproj" />
       <ProjectReference Include="..\..\Shared\Shared.Web\Shared.Web.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Storage\Shared.Storage.csproj" />
     </ItemGroup>
 
 </Project>

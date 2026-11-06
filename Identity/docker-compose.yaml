@@ -41,7 +41,7 @@ services:
     environment:
       ConnectionStrings__IdentityDb: *connection-string
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?задайте JWT_SIGNING_KEY в .env}
-      CorsSettings__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-https://citymedplus.by}
+      CorsSettings__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-https://citymedplus.by;https://admin.citymedplus.by}
       # Миграции применяет identity-migrator
       Database__ApplyMigrationsOnStartup: "false"
       # Первый администратор — создаётся, только если пользователей ещё нет

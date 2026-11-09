@@ -145,7 +145,10 @@ export const DirectionEditPage: React.FC = () => {
 
         setSubmitting(true);
         try {
-            if (existing.specialtyId) {
+            const sharing = existing.specialtyId
+                ? (await catalogAdminApi.getDirectionsBySpecialty(existing.specialtyId)).filter((item) => item.id !== existing.id)
+                : [];
+            if (existing.specialtyId && sharing.length === 0) {
                 try {
                     await doctorsAdminApi.deleteSpecialty(existing.specialtyId);
                 } catch (error) {
@@ -153,7 +156,11 @@ export const DirectionEditPage: React.FC = () => {
                 }
             }
             await catalogAdminApi.deleteDirection(existing.id);
-            navigate('/services', { state: { message: `Направление «${existing.title}» удалено.` } });
+            const kept =
+                sharing.length > 0
+                    ? ` Специальность осталась: ею пользуется ${sharing.length === 1 ? 'направление' : 'направления'} ${sharing.map((item) => `«${item.title}»`).join(', ')}.`
+                    : '';
+            navigate('/services', { state: { message: `Направление «${existing.title}» удалено.${kept}` } });
         } catch (error) {
             showError(getApiErrorMessage(error, 'Не удалось удалить направление.'));
         } finally {
@@ -205,7 +212,7 @@ export const DirectionEditPage: React.FC = () => {
                 description={
                     existing
                         ? `${existing.services.length} ${pluralize(existing.services.length, ['услуга', 'услуги', 'услуг'])} · страница /directions/${existing.slug}`
-                        : 'Направление медцентра: своя страница на сайте со специалистами, услугами и ценами.'
+                        : 'Новое направление.'
                 }
                 back={back}
                 actions={

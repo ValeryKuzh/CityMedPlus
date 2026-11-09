@@ -26,18 +26,12 @@ public class BookingOptions
     /// <summary>Не раньше чем через столько минут от текущего момента.</summary>
     public int MinLeadMinutes { get; set; } = 60;
 
-    /// <summary>На сколько дней вперёд открыта онлайн-запись.</summary>
+    /// <summary>На сколько дней вперёд менеджер может записать пациента.</summary>
     public int HorizonDays { get; set; } = 30;
 
-    /// <summary>Сколько будущих записей может быть у одного номера одновременно.</summary>
-    public int MaxActiveAppointmentsPerPhone { get; set; } = 2;
-
-    /// <summary>Сколько онлайн-записей можно оформить с одного IP-адреса за сутки.</summary>
-    public int MaxBookingsPerIpPerDay { get; set; } = 5;
-
-    /// <summary>Сколько активных заявок в листе ожидания может быть у одного номера.</summary>
+    /// <summary>Сколько активных заявок может быть у одного номера.</summary>
     public int MaxWaitlistEntriesPerPhone { get; set; } = 3;
 
-    /// <summary>На сколько дней вперёд можно встать в лист ожидания.</summary>
+    /// <summary>На сколько дней вперёд можно оставить заявку.</summary>
     public int WaitlistMaxDays { get; set; } = 60;
 }

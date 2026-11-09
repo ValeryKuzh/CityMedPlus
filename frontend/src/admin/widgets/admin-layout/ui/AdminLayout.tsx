@@ -6,22 +6,26 @@ import { logout, ROLE_LABEL, useSession } from '@/admin/entities/session';
 import type { AdminNavItem } from '../model/admin-nav-item';
 import styles from './AdminLayout.module.css';
 
-// Разделы без path появятся вместе с сервисом Content (справочная информация сайта)
+// Разделы без path показываются неактивными со словом «скоро»
 const NAV_ITEMS: AdminNavItem[] = [
-    { title: 'Записи', icon: 'clipboard', path: '/appointments' },
+    { title: 'Главная', icon: 'pulse', path: '/', end: true },
     { title: 'Расписание', icon: 'calendar', path: '/schedule' },
-    { title: 'Лист ожидания', icon: 'clock', path: '/waitlist' },
-    { title: 'Специалисты', icon: 'doctor', path: '/doctors' },
-    { title: 'Услуги и цены', icon: 'stethoscope', path: '/services' },
-    { title: 'Контакты', icon: 'phone' },
-    { title: 'Главная', icon: 'building' },
-    { title: 'Новости', icon: 'news' },
+    { title: 'Заявки', icon: 'clock', path: '/waitlist' },
+    { title: 'Записи', icon: 'clipboard', path: '/appointments' },
+    { title: 'Кабинеты', icon: 'building', path: '/rooms', adminOnly: true },
+    { title: 'Специалисты', icon: 'doctor', path: '/doctors', adminOnly: true },
+    { title: 'Услуги и цены', icon: 'stethoscope', path: '/services', adminOnly: true },
+    { title: 'Новости', icon: 'news', path: '/news' },
+    { title: 'Контакты', icon: 'phone', path: '/contacts', adminOnly: true },
+    { title: 'О центре и ДМС', icon: 'building', path: '/pages', adminOnly: true },
+    { title: 'Пользователи', icon: 'shield', path: '/users', adminOnly: true },
 ];
 
 export const AdminLayout: React.FC = () => {
     const session = useSession();
     const [menuOpen, setMenuOpen] = useState(false);
     const user = session?.user;
+    const navItems = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === 'Administrator');
 
     return (
         <div className={styles.layout}>
@@ -37,11 +41,12 @@ export const AdminLayout: React.FC = () => {
                 </div>
 
                 <nav className={styles.nav} aria-label="Разделы админки" onClick={() => setMenuOpen(false)}>
-                    {NAV_ITEMS.map((item) =>
+                    {navItems.map((item) =>
                         item.path ? (
                             <NavLink
                                 key={item.title}
                                 to={item.path}
+                                end={item.end}
                                 className={({ isActive }) => `${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
                             >
                                 <Icon name={item.icon} size={20} />

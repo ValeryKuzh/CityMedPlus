@@ -11,4 +11,7 @@ public interface IClinicClock
 
     /// <summary>Сейчас в UTC — для отметок времени создания.</summary>
     DateTime UtcNow { get; }
+
+    /// <summary>Переводит момент времени из UTC в местное время клиники.</summary>
+    DateTime ToLocal(DateTime utc);
 }

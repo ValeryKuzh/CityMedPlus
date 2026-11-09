@@ -63,6 +63,14 @@ public interface IRepository<TEntity> where TEntity : class
     Task<bool> AnyAsync(ISpecification<TEntity> spec, CancellationToken ct = default);
 
     /// <summary>
+    /// Асинхронно считает сущности, удовлетворяющие спецификации (для общего числа записей спецификация не должна задавать пагинацию).
+    /// </summary>
+    /// <param name="spec">Спецификация с условиями фильтрации.</param>
+    /// <param name="ct">Токен отмены операции.</param>
+    /// <returns>Количество найденных записей.</returns>
+    Task<int> CountAsync(ISpecification<TEntity> spec, CancellationToken ct = default);
+
+    /// <summary>
     /// Асинхронно добавляет новую сущность в контекст (помечает как Added).
     /// Изменения не попадут в базу данных до вызова метода <see cref="SaveChangesAsync"/>.
     /// </summary>

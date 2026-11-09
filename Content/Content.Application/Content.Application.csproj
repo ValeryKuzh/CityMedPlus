@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      Бизнес-логика контента сайта: контакты клиники и новости.
+      Не зависит от EF Core и БД: работает через абстракции из Shared.Persistence.Abstractions,
+      реализации которых регистрирует слой Persistence.
+    -->
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+      <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Shared\Shared.Application\Shared.Application.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Extensions\Shared.Extensions.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Persistence.Abstractions\Shared.Persistence.Abstractions.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Storage.Abstractions\Shared.Storage.Abstractions.csproj" />
+      <ProjectReference Include="..\Content.Contracts\Content.Contracts.csproj" />
+      <ProjectReference Include="..\Content.Domain\Content.Domain.csproj" />
+    </ItemGroup>
+
+</Project>

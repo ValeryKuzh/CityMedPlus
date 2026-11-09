@@ -44,9 +44,6 @@ internal class DbAppointmentConfiguration : IEntityTypeConfiguration<DbAppointme
         builder.Property(a => a.Comment)
             .HasMaxLength(500);
 
-        builder.Property(a => a.ClientIp)
-            .HasMaxLength(64);
-
         builder.Property(a => a.CancelReason)
             .HasMaxLength(300);
 
@@ -59,6 +56,5 @@ internal class DbAppointmentConfiguration : IEntityTypeConfiguration<DbAppointme
         builder.HasIndex(a => new { a.DoctorId, a.StartAt });
         builder.HasIndex(a => a.StartAt);
         builder.HasIndex(a => a.PatientPhone);
-        builder.HasIndex(a => new { a.ClientIp, a.CreatedAt });
     }
 }

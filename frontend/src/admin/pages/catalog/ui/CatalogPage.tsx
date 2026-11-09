@@ -5,6 +5,7 @@ import { ENV, ROUTES } from '@/shared/config';
 import { useAsyncData } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
 import { catalogAdminApi, serviceToRequest } from '@/admin/features/manage-catalog';
+import { RemovalDialog, useServiceRemoval } from '@/admin/features/manage-removal';
 import { getApiErrorMessage } from '@/admin/shared/lib';
 import { PageHeader } from '@/admin/shared/ui/page-header';
 import { DirectionsNav } from './DirectionsNav';
@@ -60,23 +61,15 @@ export const CatalogPage: React.FC = () => {
         }
     };
 
-    const remove = async (service: IMedicalService) => {
-        if (!window.confirm(`Удалить услугу «${service.title}»? Это нельзя отменить. Чтобы временно убрать её с сайта, нажмите «Скрыть».`)) {
-            return;
-        }
-
-        setBusyId(service.id);
-        try {
-            await catalogAdminApi.deleteService(service.id);
+    const removal = useServiceRemoval({
+        hideHint: 'Чтобы временно убрать услугу с сайта, нажмите «Скрыть».',
+        onDone: (service) => {
             setMessage({ type: 'success', text: `Услуга «${service.title}» удалена.` });
             services.retry();
             directions.retry();
-        } catch (error) {
-            setMessage({ type: 'error', text: getApiErrorMessage(error) });
-        } finally {
-            setBusyId(null);
-        }
-    };
+        },
+        onPrepareError: (text) => setMessage({ type: 'error', text: `Не удалось проверить заявки и записи на услугу: ${text}` }),
+    });
 
     const loadError = directions.error ?? services.error;
     const loaded = directions.data && services.data;
@@ -86,7 +79,7 @@ export const CatalogPage: React.FC = () => {
         <>
             <PageHeader
                 title="Услуги и цены"
-                description="Каталог услуг на сайте: направления, цены, памятки по подготовке. Изменения видны пациентам сразу."
+                description="Направления, услуги и цены."
                 actions={
                     <>
                         <a href={`${ENV.SITE_URL}${ROUTES.prices}`} className="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">
@@ -203,12 +196,14 @@ export const CatalogPage: React.FC = () => {
                                 busyId={busyId}
                                 stale={services.isLoading}
                                 onToggleVisibility={toggleVisibility}
-                                onDelete={remove}
+                                onDelete={removal.start}
                             />
                         )}
                     </section>
                 </div>
             )}
+
+            <RemovalDialog flow={removal.flow} />
         </>
     );
 };

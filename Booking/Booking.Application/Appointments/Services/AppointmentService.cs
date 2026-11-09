@@ -5,12 +5,12 @@ using Booking.Application.Common;
 using Booking.Application.External;
 using Booking.Application.Scheduling;
 using Booking.Application.Waitlist.Services;
+using Booking.Application.Waitlist.Specifications;
 using Booking.Contracts.Appointments;
 using Booking.Contracts.Appointments.Requests;
 using Booking.Contracts.Appointments.Responses;
 using Booking.Domain.Entities;
 using Booking.Domain.Enums;
-using Microsoft.Extensions.Options;
 using Shared.Application.Exceptions;
 using Shared.Application.Validation;
 using Shared.Extensions.Strings;
@@ -47,63 +47,29 @@ internal class AppointmentService : IAppointmentService
     };
 
     private readonly IRepository<DbAppointment> _appointmentRepository;
+    private readonly IRepository<DbWaitlistEntry> _entryRepository;
     private readonly ICatalogDirectory _catalog;
     private readonly IDoctorDirectory _doctors;
     private readonly SlotFinder _slotFinder;
     private readonly WaitlistMatcher _waitlistMatcher;
     private readonly IClinicClock _clock;
-    private readonly BookingOptions _options;
 
     public AppointmentService(
         IRepository<DbAppointment> appointmentRepository,
+        IRepository<DbWaitlistEntry> entryRepository,
         ICatalogDirectory catalog,
         IDoctorDirectory doctors,
         SlotFinder slotFinder,
         WaitlistMatcher waitlistMatcher,
-        IClinicClock clock,
-        IOptions<BookingOptions> options)
+        IClinicClock clock)
     {
         _appointmentRepository = appointmentRepository;
+        _entryRepository = entryRepository;
         _catalog = catalog;
         _doctors = doctors;
         _slotFinder = slotFinder;
         _waitlistMatcher = waitlistMatcher;
         _clock = clock;
-        _options = options.Value;
-    }
-
-    /// <inheritdoc />
-    public async Task<BookingConfirmationResponse> BookAsync(BookAppointmentRequest request, string? clientIp, CancellationToken cancellationToken = default)
-    {
-        // Человек скрытое поле не видит и не заполняет
-        if (!string.IsNullOrEmpty(request.Website))
-        {
-            throw new ValidationException("website", "Запрос отклонён.");
-        }
-
-        var phone = PhoneNumber.Normalize(request.Phone) ?? throw new ValidationException("phone", PhoneNumber.InvalidMessage);
-        var name = Guard.NotBlank(request.PatientName, "patientName");
-        var service = await RequireServiceAsync(request.ServiceId, requireOnline: true, cancellationToken);
-        var doctor = await RequireDoctorAsync(service, request.DoctorId, cancellationToken);
-        var slot = await RequireSlotAsync(service, doctor.Id, request.StartAt, patientMode: true, cancellationToken);
-
-        await EnsureWithinLimitsAsync(phone, doctor.Id, slot, clientIp, cancellationToken);
-
-        var appointment = NewAppointment(service, doctor, slot, name, phone, request.Comment, DbAppointmentSource.Online, confirmed: false);
-        appointment.ClientIp = clientIp;
-        await _appointmentRepository.AddAsync(appointment, cancellationToken);
-        await _appointmentRepository.SaveChangesAsync(cancellationToken);
-
-        return new BookingConfirmationResponse
-        {
-            Id = appointment.Id,
-            ServiceTitle = appointment.ServiceTitle,
-            DoctorName = appointment.DoctorName,
-            StartAt = appointment.StartAt,
-            EndAt = appointment.EndAt,
-            RoomTitle = slot.RoomTitle,
-            LocationId = slot.LocationId,
-        };
     }
 
     /// <inheritdoc />
@@ -111,7 +77,7 @@ internal class AppointmentService : IAppointmentService
     {
         var phone = PhoneNumber.Normalize(request.Phone) ?? throw new ValidationException("phone", PhoneNumber.InvalidMessage);
         var name = Guard.NotBlank(request.PatientName, "patientName");
-        var service = await RequireServiceAsync(request.ServiceId, requireOnline: false, cancellationToken);
+        var service = await RequireServiceAsync(request.ServiceId, cancellationToken);
         var doctor = await RequireDoctorAsync(service, request.DoctorId, cancellationToken);
         var slot = await RequireSlotAsync(service, doctor.Id, request.StartAt, patientMode: false, cancellationToken);
 
@@ -120,6 +86,47 @@ internal class AppointmentService : IAppointmentService
         await _appointmentRepository.SaveChangesAsync(cancellationToken);
 
         return await GetByIdAsync(appointment.Id, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<AppointmentResponse> UpdateAsync(int id, UpdateAppointmentRequest request, CancellationToken cancellationToken = default)
+    {
+        var appointment = await _appointmentRepository.GetAsync(new AppointmentByIdSpecification(id, forUpdate: true), cancellationToken)
+                          ?? throw NotFoundException.For("запись", id);
+
+        if (appointment.Status == DbAppointmentStatus.Cancelled)
+        {
+            throw new ConflictException("Запись отменена — изменить её нельзя.");
+        }
+
+        var phone = PhoneNumber.Normalize(request.Phone) ?? throw new ValidationException("phone", PhoneNumber.InvalidMessage);
+        var name = Guard.NotBlank(request.PatientName, "patientName");
+
+        if (request.DoctorId != appointment.DoctorId || request.StartAt != appointment.StartAt)
+        {
+            var service = await RequireServiceAsync(appointment.ServiceId, cancellationToken);
+            var doctor = await RequireDoctorAsync(service, request.DoctorId, cancellationToken);
+            var day = DateOnly.FromDateTime(request.StartAt);
+            var slots = await _slotFinder.FindAsync(
+                appointment.DurationMinutes, [doctor.Id], day, day, patientMode: false, cancellationToken, excludeAppointmentId: id);
+            var slot = slots.FirstOrDefault(s => s.StartAt == request.StartAt)
+                       ?? throw new ConflictException(request.StartAt < _clock.Now
+                           ? "Нельзя перенести запись на время, которое уже прошло."
+                           : "В это время у специалиста нет смены или оно занято. Выберите свободное время.");
+
+            appointment.ShiftId = slot.ShiftId;
+            appointment.DoctorId = doctor.Id;
+            appointment.DoctorName = doctor.FullName;
+            appointment.StartAt = slot.StartAt;
+            appointment.EndAt = slot.EndAt;
+        }
+
+        appointment.PatientName = name;
+        appointment.PatientPhone = phone;
+        appointment.Comment = request.Comment.TrimToNull();
+        await _appointmentRepository.SaveChangesAsync(cancellationToken);
+
+        return await GetByIdAsync(id, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -190,7 +197,7 @@ internal class AppointmentService : IAppointmentService
             await _appointmentRepository.SaveChangesAsync(cancellationToken);
         }
 
-        // Время освободилось — кто из листа ожидания на него подходит
+        // Время освободилось — какие заявки на него подходят
         var matches = appointment.EndAt > _clock.Now
             ? await _waitlistMatcher.FindCandidatesAsync(appointment, cancellationToken)
             : [];
@@ -202,7 +209,29 @@ internal class AppointmentService : IAppointmentService
         };
     }
 
-    private async Task<BookableService> RequireServiceAsync(int serviceId, bool requireOnline, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var appointment = await _appointmentRepository.GetAsync(new AppointmentByIdSpecification(id, forUpdate: true), cancellationToken)
+                          ?? throw NotFoundException.For("запись", id);
+
+        if (appointment.Status != DbAppointmentStatus.Cancelled)
+        {
+            throw new ConflictException("Удалить можно только отменённую запись.");
+        }
+
+        // Контекст один на запрос: сброс ссылок в заявках и удаление записи уходят одним SaveChanges
+        var entries = await _entryRepository.GetCollectionAsync(new AppointmentWaitlistSpecification(id), cancellationToken);
+        foreach (var entry in entries)
+        {
+            entry.AppointmentId = null;
+        }
+
+        _appointmentRepository.Remove(appointment);
+        await _appointmentRepository.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<BookableService> RequireServiceAsync(int serviceId, CancellationToken cancellationToken)
     {
         var service = await _catalog.GetServiceAsync(serviceId, cancellationToken)
                       ?? throw new ValidationException("serviceId", "Услуга не найдена.");
@@ -210,11 +239,6 @@ internal class AppointmentService : IAppointmentService
         if (service.DurationMinutes is null)
         {
             throw new ValidationException("serviceId", "У услуги не указана длительность — записаться на неё нельзя.");
-        }
-
-        if (requireOnline && !service.IsOnlineBookable)
-        {
-            throw new ValidationException("serviceId", "На эту услугу нет онлайн-записи — позвоните нам.");
         }
 
         return service;
@@ -238,39 +262,6 @@ internal class AppointmentService : IAppointmentService
         var slots = await _slotFinder.FindAsync(service.DurationMinutes!.Value, [doctorId], day, day, patientMode, cancellationToken);
         return slots.FirstOrDefault(s => s.StartAt == startAt)
                ?? throw new ConflictException("Это время уже недоступно — выберите другое.");
-    }
-
-    private async Task EnsureWithinLimitsAsync(string phone, int doctorId, PlannedSlot slot, string? clientIp, CancellationToken cancellationToken)
-    {
-        var active = await _appointmentRepository.GetCollectionAsync(
-            new ActivePhoneAppointmentsSpecification(phone, _clock.Now), cancellationToken);
-
-        if (active.Count >= _options.MaxActiveAppointmentsPerPhone)
-        {
-            throw new ValidationException("phone", $"На этот номер уже есть активные записи ({active.Count}). Чтобы записаться ещё, позвоните нам.");
-        }
-
-        if (active.Any(a => a.DoctorId == doctorId && a.StartAt.Date == slot.StartAt.Date))
-        {
-            throw new ValidationException("phone", "На этот номер уже есть запись к этому специалисту в этот день.");
-        }
-
-        if (active.Any(a => a.StartAt < slot.EndAt && a.EndAt > slot.StartAt))
-        {
-            throw new ValidationException("startAt", "На это время у вас уже есть другая запись.");
-        }
-
-        if (clientIp is null)
-        {
-            return;
-        }
-
-        var recent = await _appointmentRepository.FindCollectionAsync(
-            new RecentIpBookingsSpecification(clientIp, _clock.UtcNow.AddDays(-1)), a => a.Id, cancellationToken);
-        if (recent.Count >= _options.MaxBookingsPerIpPerDay)
-        {
-            throw new ConflictException("С этого устройства сегодня оформлено слишком много записей. Позвоните нам — запишем по телефону.");
-        }
     }
 
     private DbAppointment NewAppointment(

@@ -34,11 +34,6 @@
     color: var(--c-muted);
 }
 
-.error {
-    font-weight: 600;
-    color: #b23b33;
-}
-
 .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -47,40 +42,45 @@
     margin-bottom: 14px;
 }
 
-.segmented {
+.dayNav {
     display: flex;
-    gap: 4px;
-    padding: 4px;
-    border: 1px solid var(--c-line);
-    border-radius: var(--radius-pill);
-    background: var(--c-surface);
+    align-items: center;
+    gap: 8px;
 }
 
-.segment {
-    height: 36px;
-    padding: 0 14px;
-    border: none;
-    border-radius: var(--radius-pill);
-    background: transparent;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--c-muted);
+.dayStep {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--c-line);
+    border-radius: 50%;
+    background: var(--c-surface);
+    color: var(--c-ink);
     cursor: pointer;
 }
 
-.segment:hover {
-    color: var(--c-ink);
+.dayStep:hover {
+    border-color: var(--c-teal);
+    color: var(--c-teal-deep);
 }
 
-.segmentOn,
-.segmentOn:hover {
-    background: var(--c-teal-ink);
-    color: #fff;
+.dayLabel {
+    min-width: 190px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.dayLabel::first-letter {
+    text-transform: uppercase;
 }
 
 .filter {
     width: auto;
     min-width: 220px;
+    max-width: 100%;
+    field-sizing: content;
 }
 
 .search {
@@ -102,52 +102,6 @@
     pointer-events: none;
 }
 
-.tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 16px;
-}
-
-.tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 14px;
-    border: 1px solid var(--c-line);
-    border-radius: var(--radius-pill);
-    background: var(--c-surface);
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--c-ink);
-    cursor: pointer;
-}
-
-.tabOn {
-    border-color: var(--c-teal-ink);
-    background: var(--c-teal-ink);
-    color: #fff;
-}
-
-.tabCount {
-    min-width: 22px;
-    padding: 1px 7px;
-    border-radius: var(--radius-pill);
-    background: rgba(0, 0, 0, 0.06);
-    font-size: 0.78rem;
-    text-align: center;
-}
-
-.tabOn .tabCount {
-    background: rgba(255, 255, 255, 0.2);
-}
-
-.tabCountHot {
-    background: var(--c-amber);
-    color: #fff;
-}
-
 .state {
     display: flex;
     flex-direction: column;
@@ -161,72 +115,8 @@
     text-align: center;
 }
 
-.days {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    transition: opacity 0.2s ease;
-}
-
 .stale {
     opacity: 0.6;
-}
-
-.dayTitle {
-    margin-bottom: 8px;
-    font-size: 0.95rem;
-    font-weight: 800;
-}
-
-.dayTitle::first-letter {
-    text-transform: uppercase;
-}
-
-.rows {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border: 1px solid var(--c-line);
-    border-radius: var(--radius);
-    background: var(--c-surface);
-    overflow: hidden;
-}
-
-.row {
-    display: grid;
-    grid-template-columns: 90px minmax(160px, 1fr) minmax(180px, 1.3fr) 140px auto;
-    align-items: center;
-    gap: 16px;
-    padding: 12px 18px;
-}
-
-.row + .row {
-    border-top: 1px solid var(--c-line);
-}
-
-.rowCancelled > :not(.actions) {
-    opacity: 0.5;
-}
-
-.time {
-    font-size: 1.05rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-}
-
-.time .muted {
-    display: inline;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.patient,
-.service,
-.statusCell {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
 }
 
 .phone {
@@ -236,46 +126,76 @@
     white-space: nowrap;
 }
 
-.comment {
-    font-size: 0.85rem;
-    font-style: italic;
+.summary {
+    margin-bottom: 14px;
+    font-size: 0.9rem;
     color: var(--c-muted);
 }
 
-.status {
-    align-self: flex-start;
-    padding: 4px 10px;
-    border-radius: var(--radius-pill);
-    font-size: 0.78rem;
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-items: start;
+    gap: 16px;
+    transition: opacity 0.2s ease;
+}
+
+.card,
+.results {
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+}
+
+.results {
+    padding: 4px 18px;
+}
+
+.cardHead {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--c-line);
+}
+
+.cardTitle {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.cardMeta,
+.cardStats {
+    margin: 2px 0 0;
+    font-size: 0.88rem;
+    color: var(--c-muted);
+}
+
+.cardStats {
     font-weight: 700;
-    white-space: nowrap;
+    color: var(--c-ink);
 }
 
-.statusPending {
-    background: #fdf1dc;
-    color: #8a5a06;
+.cardBody {
+    padding: 4px 18px 8px;
 }
 
-.statusConfirmed {
-    background: var(--c-green-soft);
-    color: var(--c-green-deep);
-}
-
-.statusCancelled {
-    background: #edf0ef;
+.group {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 2px solid var(--c-line);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--c-muted);
 }
 
-.source {
-    font-size: 0.75rem;
-    color: var(--c-muted);
-}
+@media (max-width: 640px) {
+    .cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
 
-.actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 6px;
+    .dayNav {
+        flex-wrap: wrap;
+    }
 }
 
 /* ---------- Лист ожидания после отмены ---------- */
@@ -330,28 +250,3 @@
     gap: 6px;
 }
 
-@media (max-width: 1100px) {
-    .row {
-        grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .statusCell {
-        grid-column: 2;
-    }
-
-    .actions {
-        grid-column: 3;
-    }
-}
-
-@media (max-width: 640px) {
-    .row {
-        grid-template-columns: 1fr;
-    }
-
-    .statusCell,
-    .actions {
-        grid-column: auto;
-        justify-content: flex-start;
-    }
-}

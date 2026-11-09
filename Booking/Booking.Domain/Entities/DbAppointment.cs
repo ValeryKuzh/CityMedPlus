@@ -42,9 +42,6 @@ public class DbAppointment
 
     public DbAppointmentSource Source { get; set; }
 
-    /// <summary>IP-адрес, с которого записались на сайте, — для ограничения накруток.</summary>
-    public string? ClientIp { get; set; }
-
     /// <summary>Когда создана (UTC).</summary>
     public DateTime CreatedAt { get; set; }
 

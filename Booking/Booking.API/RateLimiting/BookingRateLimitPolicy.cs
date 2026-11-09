@@ -5,7 +5,7 @@ namespace Booking.API.RateLimiting;
 /// </summary>
 public static class BookingRateLimitPolicy
 {
-    /// <summary>Запись и лист ожидания: несколько попыток за 10 минут.</summary>
+    /// <summary>Заявка с сайта: несколько попыток за 10 минут.</summary>
     public const string Write = "booking-write";
 
     /// <summary>Подбор свободного времени.</summary>

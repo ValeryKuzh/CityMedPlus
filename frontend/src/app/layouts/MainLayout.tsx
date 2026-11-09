@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { CLINIC } from '@/shared/config';
+import { useClinic } from '@/entities/clinic';
 import { Header } from '@/widgets/header';
 import { Footer } from '@/widgets/footer';
 import { QuickContact } from '@/widgets/quick-contact';
 import styles from './MainLayout.module.css';
 
 export const MainLayout: React.FC = () => {
+    const clinic = useClinic();
     const { pathname, hash } = useLocation();
 
     // При смене страницы — наверх; при ссылке с якорем — к нужной секции.
@@ -25,12 +26,12 @@ export const MainLayout: React.FC = () => {
 
     return (
         <div className={styles.layout}>
-            <Header clinic={CLINIC} />
+            <Header clinic={clinic} />
             <main className={styles.main}>
                 <Outlet />
             </main>
-            <Footer clinic={CLINIC} />
-            <QuickContact clinic={CLINIC} />
+            <Footer clinic={clinic} />
+            <QuickContact clinic={clinic} />
         </div>
     );
 };

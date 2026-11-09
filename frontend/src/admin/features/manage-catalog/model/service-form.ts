@@ -97,7 +97,7 @@ export function validateServiceForm(values: IServiceFormValues): ServiceFormErro
     }
 
     if (values.isOnlineBookable && !values.durationMinutes && !errors.durationMinutes) {
-        errors.durationMinutes = 'Для онлайн-записи нужна длительность — она задаёт длину приёма в расписании';
+        errors.durationMinutes = 'Чтобы услугу можно было заказать через сайт, нужна длительность — она задаёт длину приёма в расписании';
     }
 
     if (values.preparation.length > SERVICE_LIMITS.preparation) {

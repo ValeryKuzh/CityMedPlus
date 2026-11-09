@@ -1,0 +1,253 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 460px;
+}
+
+.header {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
+}
+
+.month {
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+    color: var(--c-teal-deep);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav:hover:not(:disabled) {
+    border-color: var(--c-teal);
+    background: var(--c-teal-soft);
+}
+
+.nav:disabled {
+    color: var(--c-muted);
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.nav:focus-visible,
+.day:focus-visible,
+.preset:focus-visible {
+    outline: 2px solid var(--c-teal-deep);
+    outline-offset: 2px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    row-gap: 4px;
+}
+
+.weekday {
+    padding-bottom: 4px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--c-muted);
+}
+
+.empty {
+    min-height: 44px;
+}
+
+.cell {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+}
+
+.cellIn {
+    background: var(--c-teal-soft);
+}
+
+.cellStart {
+    background: linear-gradient(to right, transparent 50%, var(--c-teal-soft) 50%);
+}
+
+.cellEnd {
+    background: linear-gradient(to left, transparent 50%, var(--c-teal-soft) 50%);
+}
+
+.rowStart.cellIn {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.rowEnd.cellIn {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.rowStart.rowEnd.cellIn {
+    border-radius: var(--radius-sm);
+}
+
+.day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 100%;
+    max-width: 52px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 2px 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font: inherit;
+    color: var(--c-ink);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.day:hover:not(:disabled):not(.dayEnd) {
+    background: rgba(48, 181, 173, 0.22);
+}
+
+.day:disabled {
+    color: var(--c-muted);
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.dayEnd,
+.dayEnd:disabled {
+    background: var(--c-teal-ink);
+    color: #fff;
+    opacity: 1;
+}
+
+.dayNumber {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 11px;
+}
+
+.day.dayEnd .mark {
+    color: #fff;
+}
+
+.free .mark,
+.legendMark.free {
+    color: var(--c-green-deep);
+}
+
+.few .mark,
+.legendMark.few {
+    color: #8a5a0a;
+}
+
+.busy .mark,
+.legendMark.busy {
+    color: #9c2f2f;
+}
+
+.none .mark,
+.legendMark.none {
+    color: var(--c-muted);
+}
+
+.dash {
+    width: 9px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.legendItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--c-ink);
+}
+
+.legendMark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+}
+
+.summary {
+    margin: 0;
+    font-weight: 700;
+    color: var(--c-teal-ink);
+}
+
+.presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.preset {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--c-ink);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.preset:hover {
+    border-color: var(--c-teal);
+}
+
+.presetOn,
+.presetOn:hover {
+    border-color: var(--c-teal-ink);
+    background: var(--c-teal-ink);
+    color: #fff;
+}
+
+@media (max-width: 380px) {
+    .preset {
+        padding: 0 12px;
+    }
+}

@@ -1,0 +1,31 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.alert {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: #fbeceb;
+    font-weight: 600;
+    color: #b23b33;
+}
+
+.note {
+    font-size: 0.88rem;
+    color: var(--c-muted);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 560px) {
+    .actions .btn {
+        flex: 1 1 100%;
+    }
+}

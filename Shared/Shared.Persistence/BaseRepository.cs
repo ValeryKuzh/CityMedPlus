@@ -40,6 +40,10 @@ internal class BaseRepository<TEntity> : IRepository<TEntity> where TEntity : cl
         Query(spec).AnyAsync(ct);
 
     /// <inheritdoc />
+    public Task<int> CountAsync(ISpecification<TEntity> spec, CancellationToken ct = default) =>
+        Query(spec).CountAsync(ct);
+
+    /// <inheritdoc />
     public async Task AddAsync(TEntity entity, CancellationToken ct = default) =>
         await _context.Set<TEntity>().AddAsync(entity, ct);
 

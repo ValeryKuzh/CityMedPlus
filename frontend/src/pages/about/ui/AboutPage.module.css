@@ -1,0 +1,22 @@
+.content {
+    padding-top: 48px;
+    padding-bottom: 72px;
+}
+
+.article {
+    max-width: 760px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+}
+
+@media (max-width: 640px) {
+    .content {
+        padding-top: 32px;
+        padding-bottom: 48px;
+    }
+}

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Booking.Contracts.Appointments.Requests;
 
-/// <summary>Запись, которую оформляет менеджер (по телефону или из листа ожидания).</summary>
+/// <summary>Запись, которую оформляет менеджер (по телефону или по заявке).</summary>
 public record AdminAppointmentRequest
 {
     [Range(1, int.MaxValue)]

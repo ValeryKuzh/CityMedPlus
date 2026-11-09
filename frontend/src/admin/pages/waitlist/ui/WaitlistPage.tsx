@@ -1,30 +1,72 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { datePart, formatDayMonth, timePart, useAsyncData } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
-import {
-    bookingAdminApi,
-    formatPhone,
-    shortName,
-    WAITLIST_STATUS_LABEL,
-    type IWaitlistEntry,
-    type WaitlistStatus,
-} from '@/admin/features/manage-booking';
+import { bookingAdminApi, RequestBookingDialog, type IWaitlistEntry, useDoctorNames, type WaitlistStatus } from '@/admin/features/manage-booking';
+import { catalogAdminApi } from '@/admin/features/manage-catalog';
 import { getApiErrorMessage } from '@/admin/shared/lib';
 import { PageHeader } from '@/admin/shared/ui/page-header';
-import styles from '../../appointments/ui/AppointmentsPage.module.css';
-import own from './WaitlistPage.module.css';
+import styles from './WaitlistPage.module.css';
+import { WaitlistBookedRow } from './WaitlistBookedRow';
+import { WaitlistRow } from './WaitlistRow';
+import { WaitlistTabs } from './WaitlistTabs';
 
-const TABS: WaitlistStatus[] = ['Active', 'Booked', 'Cancelled'];
+const TABS: WaitlistStatus[] = ['New', 'Reserve', 'Booked', 'Cancelled'];
 
-const formatRange = (from: string, to: string) => (from === to ? formatDayMonth(from) : `${formatDayMonth(from)} — ${formatDayMonth(to)}`);
+const EMPTY_TEXT: Record<WaitlistStatus, string> = {
+    New: 'Новых заявок нет, перезванивать некому.',
+    Reserve: 'В брони никого нет.',
+    Booked: 'Пока никого не записали по заявкам.',
+    Cancelled: 'Закрытых заявок нет.',
+};
 
-/** Лист ожидания: у каждой заявки — ближайшее подходящее свободное время, записать можно в один клик. */
+const byCreated = (a: IWaitlistEntry, b: IWaitlistEntry) => a.createdAt.localeCompare(b.createdAt);
+
+const byCreatedDesc = (a: IWaitlistEntry, b: IWaitlistEntry) => byCreated(b, a);
+
+const byVisitDesc = (a: IWaitlistEntry, b: IWaitlistEntry) => (b.appointment?.startAt ?? '').localeCompare(a.appointment?.startAt ?? '') || byCreatedDesc(a, b);
+
+const SORT: Record<WaitlistStatus, (a: IWaitlistEntry, b: IWaitlistEntry) => number> = {
+    New: byCreated,
+    Reserve: byCreated,
+    Booked: byVisitDesc,
+    Cancelled: byCreatedDesc,
+};
+
+/** Заявки пациентов с сайта: новые ждут звонка, оставленные в брони получают освободившееся время. */
 export const WaitlistPage: React.FC = () => {
-    const [status, setStatus] = useState<WaitlistStatus>('Active');
+    const [status, setStatus] = useState<WaitlistStatus>('New');
     const [version, setVersion] = useState(0);
     const [busyId, setBusyId] = useState<number | null>(null);
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-    const entries = useAsyncData(`admin-waitlist:${status}:${version}`, () => bookingAdminApi.getWaitlist(status));
+    const [bookingEntry, setBookingEntry] = useState<IWaitlistEntry | null>(null);
+    const [directionId, setDirectionId] = useState('');
+    const [doctorId, setDoctorId] = useState('');
+    const lists = {
+        New: useAsyncData(`admin-waitlist:New:${version}`, () => bookingAdminApi.getWaitlist('New')),
+        Reserve: useAsyncData(`admin-waitlist:Reserve:${version}`, () => bookingAdminApi.getWaitlist('Reserve')),
+        Booked: useAsyncData(`admin-waitlist:Booked:${version}`, () => bookingAdminApi.getWaitlist('Booked')),
+        Cancelled: useAsyncData(`admin-waitlist:Cancelled:${version}`, () => bookingAdminApi.getWaitlist('Cancelled')),
+    };
+    const entries = lists[status];
+    const directions = useAsyncData('admin-waitlist-directions', () => catalogAdminApi.getDirections());
+    const services = useAsyncData('admin-waitlist-services', () => catalogAdminApi.getServices());
+    const doctors = useDoctorNames();
+
+    const serviceDirection = useMemo(() => new Map((services.data ?? []).map((service) => [service.id, service.directionId])), [services.data]);
+    const filtered = directionId !== '' || doctorId !== '';
+    const applyFilters = (list: IWaitlistEntry[] | undefined) =>
+        (list ?? []).filter(
+            (entry) =>
+                (!directionId || String(serviceDirection.get(entry.serviceId)) === directionId) &&
+                (!doctorId || entry.doctorId == null || String(entry.doctorId) === doctorId),
+        );
+    const visible = applyFilters(entries.data).sort(SORT[status]);
+    const counts = Object.fromEntries(TABS.filter((tab) => lists[tab].data).map((tab) => [tab, applyFilters(lists[tab].data).length]));
+
+    const resetFilters = () => {
+        setDirectionId('');
+        setDoctorId('');
+    };
 
     const act = async (entry: IWaitlistEntry, action: () => Promise<unknown>, success: string) => {
         setBusyId(entry.id);
@@ -39,11 +81,16 @@ export const WaitlistPage: React.FC = () => {
         }
     };
 
+    const remove = (entry: IWaitlistEntry) => {
+        if (!window.confirm(`Удалить заявку ${entry.patientName} на «${entry.serviceTitle}»? Она исчезнет из списка, отменить это нельзя.`)) return;
+        void act(entry, () => bookingAdminApi.deleteWaitlistEntry(entry.id), `Заявка ${entry.patientName} удалена.`);
+    };
+
     return (
         <>
             <PageHeader
-                title="Лист ожидания"
-                description="Пациенты, которым не хватило времени. Как только у специалиста освобождается подходящее окно, оно появляется рядом с заявкой — позвоните и запишите."
+                title="Заявки"
+                description="Заявки пациентов с сайта. Перезвоните и запишите или оставьте в брони до появления свободного времени."
             />
 
             {message && (
@@ -56,92 +103,83 @@ export const WaitlistPage: React.FC = () => {
                 </div>
             )}
 
-            <div className={styles.tabs} role="group" aria-label="Статус">
-                {TABS.map((item) => (
-                    <button key={item} type="button" className={`${styles.tab} ${status === item ? styles.tabOn : ''}`} aria-pressed={status === item} onClick={() => setStatus(item)}>
-                        {WAITLIST_STATUS_LABEL[item]}
-                    </button>
-                ))}
+            <div className={styles.toolbar}>
+                <select className={`admin-input ${styles.filter}`} value={directionId} onChange={(e) => setDirectionId(e.target.value)} aria-label="Направление">
+                    <option value="">Все направления</option>
+                    {(directions.data ?? []).map((direction) => (
+                        <option key={direction.id} value={direction.id}>
+                            {direction.title}
+                        </option>
+                    ))}
+                </select>
+                <select className={`admin-input ${styles.filter}`} value={doctorId} onChange={(e) => setDoctorId(e.target.value)} aria-label="Специалист">
+                    <option value="">Все специалисты</option>
+                    {doctors.list.map((doctor) => (
+                        <option key={doctor.id} value={doctor.id}>
+                            {doctor.name}
+                        </option>
+                    ))}
+                </select>
             </div>
 
+            <WaitlistTabs tabs={TABS} active={status} counts={counts} onChange={setStatus} />
+
             {entries.error ? (
-                <div className={styles.state}>{getApiErrorMessage(entries.error, 'Не удалось загрузить лист ожидания.')}</div>
+                <div className={styles.state}>{getApiErrorMessage(entries.error, 'Не удалось загрузить заявки.')}</div>
             ) : !entries.data ? (
                 <div className={styles.state}>Загружаем…</div>
-            ) : entries.data.length === 0 ? (
-                <div className={styles.state}>{status === 'Active' ? 'В листе ожидания никого нет.' : 'Заявок нет.'}</div>
+            ) : visible.length === 0 ? (
+                <div className={styles.state}>
+                    {filtered ? (
+                        <>
+                            <span>По выбранным фильтрам заявок нет.</span>
+                            <button type="button" className="btn btn--ghost btn--sm" onClick={resetFilters}>
+                                Сбросить фильтры
+                            </button>
+                        </>
+                    ) : (
+                        EMPTY_TEXT[status]
+                    )}
+                </div>
             ) : (
                 <ul className={`${styles.rows} ${entries.isLoading ? styles.stale : ''}`}>
-                    {entries.data.map((entry) => (
-                        <li key={entry.id} className={own.row}>
-                            <div className={styles.patient}>
-                                <strong>{entry.patientName}</strong>
-                                <a href={`tel:${entry.patientPhone}`} className={styles.phone}>
-                                    {formatPhone(entry.patientPhone)}
-                                </a>
-                                {entry.comment && <span className={styles.comment}>«{entry.comment}»</span>}
-                            </div>
-                            <div className={styles.service}>
-                                <span>{entry.serviceTitle}</span>
-                                <span className={styles.muted}>
-                                    {entry.doctorName ?? 'Любой специалист'} · {formatRange(entry.dateFrom, entry.dateTo)}
-                                </span>
-                            </div>
-                            <div className={own.matches}>
-                                {entry.status === 'Active' ? (
-                                    entry.matches.length > 0 ? (
-                                        entry.matches.map((slot) => (
-                                            <button
-                                                key={`${slot.doctorId}:${slot.startAt}`}
-                                                type="button"
-                                                className="btn btn--primary btn--sm"
-                                                disabled={busyId === entry.id}
-                                                title={`Записать к ${slot.doctorName}`}
-                                                onClick={() =>
-                                                    window.confirm(
-                                                        `Записать ${entry.patientName} на ${formatDayMonth(datePart(slot.startAt))}, ${timePart(slot.startAt)} к ${slot.doctorName}? Сначала договоритесь с пациентом по телефону.`,
-                                                    ) &&
-                                                    act(
-                                                        entry,
-                                                        () => bookingAdminApi.bookFromWaitlist(entry.id, slot.doctorId, slot.startAt),
-                                                        `${entry.patientName} записан(а) на ${formatDayMonth(datePart(slot.startAt))}, ${timePart(slot.startAt)}.`,
-                                                    )
-                                                }
-                                            >
-                                                {formatDayMonth(datePart(slot.startAt))}, {timePart(slot.startAt)} · {shortName(slot.doctorName)}
-                                            </button>
-                                        ))
-                                    ) : (
-                                        <span className={styles.muted}>Свободного времени пока нет</span>
+                    {visible.map((entry) =>
+                        entry.status === 'Booked' ? (
+                            <WaitlistBookedRow key={entry.id} entry={entry} busy={busyId === entry.id} onDelete={() => remove(entry)} />
+                        ) : (
+                            <WaitlistRow
+                                key={entry.id}
+                                entry={entry}
+                                busy={busyId === entry.id}
+                                onStatus={(next, success) => act(entry, () => bookingAdminApi.setWaitlistStatus(entry.id, next), success)}
+                                onBookOther={() => setBookingEntry(entry)}
+                                onDelete={() => remove(entry)}
+                                onBook={(slot) =>
+                                    window.confirm(
+                                        `Записать ${entry.patientName} на ${formatDayMonth(datePart(slot.startAt))}, ${timePart(slot.startAt)} к ${slot.doctorName}? Сначала договоритесь с пациентом по телефону.`,
+                                    ) &&
+                                    act(
+                                        entry,
+                                        () => bookingAdminApi.bookFromWaitlist(entry.id, slot.doctorId, slot.startAt),
+                                        `${entry.patientName} записан(а) на ${formatDayMonth(datePart(slot.startAt))}, ${timePart(slot.startAt)}.`,
                                     )
-                                ) : (
-                                    <span className={styles.muted}>{WAITLIST_STATUS_LABEL[entry.status]}</span>
-                                )}
-                            </div>
-                            <div className={styles.actions}>
-                                {entry.status === 'Active' ? (
-                                    <button
-                                        type="button"
-                                        className="btn btn--danger btn--sm"
-                                        disabled={busyId === entry.id}
-                                        onClick={() => act(entry, () => bookingAdminApi.setWaitlistStatus(entry.id, 'Cancelled'), 'Заявка закрыта.')}
-                                    >
-                                        Закрыть
-                                    </button>
-                                ) : entry.status === 'Cancelled' ? (
-                                    <button
-                                        type="button"
-                                        className="btn btn--ghost btn--sm"
-                                        disabled={busyId === entry.id}
-                                        onClick={() => act(entry, () => bookingAdminApi.setWaitlistStatus(entry.id, 'Active'), 'Заявка снова в работе.')}
-                                    >
-                                        Вернуть
-                                    </button>
-                                ) : null}
-                            </div>
-                        </li>
-                    ))}
+                                }
+                            />
+                        ),
+                    )}
                 </ul>
+            )}
+
+            {bookingEntry && (
+                <RequestBookingDialog
+                    entry={bookingEntry}
+                    onClose={() => setBookingEntry(null)}
+                    onBooked={(text) => {
+                        setBookingEntry(null);
+                        setMessage({ type: 'success', text });
+                        setVersion((value) => value + 1);
+                    }}
+                />
             )}
         </>
     );

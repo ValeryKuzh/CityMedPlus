@@ -13,6 +13,12 @@ public interface IDirectionService
     /// <summary>Направления по порядку показа; счётчик и минимальная цена — по видимым услугам.</summary>
     Task<IReadOnlyList<DirectionResponse>> GetAllAsync(GetDirectionsRequest filter, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Направления, привязанные к специальности (включая скрытые): админка проверяет их
+    /// перед удалением специальности, ссылка между сервисами — только по идентификатору.
+    /// </summary>
+    Task<IReadOnlyList<DirectionResponse>> GetBySpecialtyAsync(int specialtyId, CancellationToken cancellationToken = default);
+
     /// <summary>Направление со всеми услугами, включая скрытые (для администрирования).</summary>
     /// <exception cref="NotFoundException">Направление не найдено.</exception>
     Task<DirectionDetailsResponse> GetByIdAsync(int id, CancellationToken cancellationToken = default);

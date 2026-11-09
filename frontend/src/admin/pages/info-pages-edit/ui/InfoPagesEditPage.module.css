@@ -1,0 +1,27 @@
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.tab {
+    height: 40px;
+    padding: 0 18px;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+    font-weight: 700;
+    color: var(--c-ink);
+}
+
+.tab:hover {
+    border-color: var(--c-teal);
+}
+
+.tabActive,
+.tabActive:hover {
+    border-color: var(--c-teal-ink);
+    background: var(--c-teal-ink);
+    color: #fff;
+}

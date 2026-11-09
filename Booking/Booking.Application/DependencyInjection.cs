@@ -1,6 +1,12 @@
+using Booking.Application.Analytics.Interfaces;
+using Booking.Application.Analytics.Services;
 using Booking.Application.Appointments.Interfaces;
 using Booking.Application.Appointments.Services;
+using Booking.Application.Availability.Interfaces;
+using Booking.Application.Availability.Services;
 using Booking.Application.Common;
+using Booking.Application.References.Interfaces;
+using Booking.Application.References.Services;
 using Booking.Application.Rooms.Interfaces;
 using Booking.Application.Rooms.Services;
 using Booking.Application.Scheduling;
@@ -39,6 +45,9 @@ public static class DependencyInjection
         services.AddScoped<ISlotService, SlotService>();
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IWaitlistService, WaitlistService>();
+        services.AddScoped<IAvailabilityService, AvailabilityService>();
+        services.AddScoped<IReferencesService, ReferencesService>();
+        services.AddScoped<IAnalyticsService, AnalyticsService>();
 
         return services;
     }

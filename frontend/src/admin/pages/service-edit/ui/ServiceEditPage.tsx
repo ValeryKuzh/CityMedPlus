@@ -12,6 +12,7 @@ import {
     type IServiceFormValues,
     type ServiceFormErrors,
 } from '@/admin/features/manage-catalog';
+import { RemovalDialog, useServiceRemoval } from '@/admin/features/manage-removal';
 import { getApiErrorMessage, getValidationErrors } from '@/admin/shared/lib';
 import { formStyles as styles } from '@/admin/shared/ui/form-layout';
 import { PageHeader } from '@/admin/shared/ui/page-header';
@@ -69,22 +70,14 @@ export const ServiceEditPage: React.FC = () => {
         }
     };
 
-    const handleDelete = async () => {
-        const existing = service.data;
-        if (!existing) return;
-        if (!window.confirm(`Удалить услугу «${existing.title}»? Это нельзя отменить. Чтобы временно убрать её с сайта, достаточно выключить «Показывать на сайте».`)) {
-            return;
-        }
+    const removal = useServiceRemoval({
+        hideHint: 'Чтобы временно убрать услугу с сайта, достаточно выключить «Показывать на сайте».',
+        onDone: (removed) => navigate(`/services?direction=${removed.directionId}`, { state: { message: `Услуга «${removed.title}» удалена.` } }),
+        onPrepareError: (text) => showError(`Не удалось проверить заявки и записи на услугу: ${text}`),
+    });
 
-        setSubmitting(true);
-        try {
-            await catalogAdminApi.deleteService(existing.id);
-            navigate(`/services?direction=${existing.directionId}`, { state: { message: `Услуга «${existing.title}» удалена.` } });
-        } catch (error) {
-            showError(getApiErrorMessage(error, 'Не удалось удалить услугу.'));
-        } finally {
-            setSubmitting(false);
-        }
+    const handleDelete = () => {
+        if (service.data) void removal.start(service.data);
     };
 
     const title = isNew ? 'Новая услуга' : 'Услуга';
@@ -144,7 +137,7 @@ export const ServiceEditPage: React.FC = () => {
         <>
             <PageHeader
                 title={existing ? existing.title : title}
-                description={existing ? `Направление «${existing.directionTitle}»` : 'Строка в каталоге и прайс-листе: название, цена и памятка пациенту.'}
+                description={existing ? `Направление «${existing.directionTitle}»` : 'Название, цена и памятка пациенту.'}
                 back={back}
                 actions={
                     existing?.isActive && (
@@ -179,6 +172,8 @@ export const ServiceEditPage: React.FC = () => {
                 onCancel={() => navigate(backTo)}
                 onDelete={existing ? handleDelete : undefined}
             />
+
+            <RemovalDialog flow={removal.flow} />
         </>
     );
 };

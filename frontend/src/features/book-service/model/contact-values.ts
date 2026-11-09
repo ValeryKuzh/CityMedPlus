@@ -1,4 +1,4 @@
-/** Контакты пациента — общие для записи и листа ожидания. */
+/** Контакты пациента — общие для формы заявки. */
 export interface IContactValues {
     patientName: string;
     phone: string;

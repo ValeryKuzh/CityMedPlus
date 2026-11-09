@@ -113,7 +113,7 @@ internal class MedicalServiceService : IMedicalServiceService
         service.IsPriceFrom = request.IsPriceFrom;
         if (request.IsOnlineBookable && request.DurationMinutes is null)
         {
-            throw new ValidationException("durationMinutes", "Для онлайн-записи укажите длительность — она задаёт длину слота.");
+            throw new ValidationException("durationMinutes", "Чтобы услугу можно было заказать через сайт, укажите длительность — она задаёт длину слота.");
         }
 
         service.DurationMinutes = request.DurationMinutes;

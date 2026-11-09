@@ -6,6 +6,7 @@ import { pluralize, useAsyncData, useDebouncedValue } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
 import { doctorsAdminApi, doctorToFormValues, formValuesToRequest } from '@/admin/features/manage-doctors';
 import { useDoctorRooms } from '@/admin/features/manage-booking';
+import { RemovalDialog, useDoctorHide, useDoctorRemoval } from '@/admin/features/manage-removal';
 import { getApiErrorMessage } from '@/admin/shared/lib';
 import { PageHeader } from '@/admin/shared/ui/page-header';
 import styles from './DoctorsListPage.module.css';
@@ -48,39 +49,20 @@ export const DoctorsListPage: React.FC = () => {
         return { all: list.length, active, hidden: list.length - active };
     }, [doctors.data]);
 
-    const hide = async (doctor: IDoctorSummary) => {
-        const name = getDoctorFullName(doctor);
-        if (!window.confirm(`Скрыть специалиста «${name}» с сайта? Вернуть можно в любой момент.`)) return;
-
-        setBusyId(doctor.id);
-        try {
-            await doctorsAdminApi.hide(doctor.id);
-            setMessage({ type: 'success', text: `${name} скрыт с сайта.` });
+    const hiding = useDoctorHide({
+        onDone: (doctor) => {
+            setMessage({ type: 'success', text: `${getDoctorFullName(doctor)} скрыт с сайта.` });
             doctors.retry();
-        } catch (error) {
-            setMessage({ type: 'error', text: getApiErrorMessage(error) });
-        } finally {
-            setBusyId(null);
-        }
-    };
+        },
+    });
 
-    const remove = async (doctor: IDoctorSummary) => {
-        const name = getDoctorFullName(doctor);
-        if (!window.confirm(`Удалить «${name}» навсегда? Карточка и фото удалятся, отменить это нельзя.
-
-Чтобы временно убрать специалиста с сайта, нажмите «Скрыть».`)) return;
-
-        setBusyId(doctor.id);
-        try {
-            await doctorsAdminApi.deletePermanently(doctor.id);
-            setMessage({ type: 'success', text: `${name}: карточка удалена.` });
+    const removal = useDoctorRemoval({
+        onDone: (doctor) => {
+            setMessage({ type: 'success', text: `${getDoctorFullName(doctor)}: карточка удалена, смены и кабинет убраны.` });
             doctors.retry();
-        } catch (error) {
-            setMessage({ type: 'error', text: getApiErrorMessage(error) });
-        } finally {
-            setBusyId(null);
-        }
-    };
+        },
+        onPrepareError: (text) => setMessage({ type: 'error', text: `Не удалось проверить расписание специалиста: ${text}` }),
+    });
 
     const restore = async (doctor: IDoctorSummary) => {
         setBusyId(doctor.id);
@@ -103,7 +85,7 @@ export const DoctorsListPage: React.FC = () => {
         <>
             <PageHeader
                 title="Специалисты"
-                description="Врачи и медсёстры в каталоге на сайте. «Скрыть» убирает карточку с сайта на время, корзина — удаляет насовсем."
+                description="Врачи и медсёстры клиники."
                 actions={
                     <Link to="/doctors/new" className="btn btn--accent">
                         <Icon name="plus" strokeWidth={2.2} />
@@ -208,7 +190,7 @@ export const DoctorsListPage: React.FC = () => {
                                         Изменить
                                     </Link>
                                     {doctor.isActive ? (
-                                        <button type="button" className="btn btn--danger btn--sm" disabled={busyId === doctor.id} onClick={() => hide(doctor)}>
+                                        <button type="button" className="btn btn--danger btn--sm" disabled={busyId === doctor.id || hiding.flow.preparing} onClick={() => hiding.start(doctor)}>
                                             Скрыть
                                         </button>
                                     ) : (
@@ -219,8 +201,8 @@ export const DoctorsListPage: React.FC = () => {
                                     <button
                                         type="button"
                                         className={`${styles.iconButton} ${styles.iconButtonDanger}`}
-                                        disabled={busyId === doctor.id}
-                                        onClick={() => remove(doctor)}
+                                        disabled={busyId === doctor.id || removal.flow.preparing}
+                                        onClick={() => removal.start(doctor)}
                                         title="Удалить навсегда"
                                         aria-label={`Удалить навсегда: ${getDoctorFullName(doctor)}`}
                                     >
@@ -232,6 +214,9 @@ export const DoctorsListPage: React.FC = () => {
                     </ul>
                 </div>
             )}
+
+            <RemovalDialog flow={hiding.flow} />
+            <RemovalDialog flow={removal.flow} />
         </>
     );
 };

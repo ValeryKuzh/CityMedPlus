@@ -23,7 +23,7 @@ public record MedicalServiceResponse
     /// <summary>Длительность в минутах (для администрирования и записи).</summary>
     public int? DurationMinutes { get; init; }
 
-    /// <summary>true — доступна онлайн-запись (длительность задана).</summary>
+    /// <summary>true — услугу можно заказать через заявку на сайте (длительность задана).</summary>
     public bool IsOnlineBookable { get; init; }
 
     /// <summary>Памятка пациенту: как подготовиться.</summary>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { catalogApi } from '@/entities/catalog';
 import { DoctorPhoto, doctorApi, getDoctorFullName, isNotFoundError } from '@/entities/doctor';
+import { DoctorAvailability } from '@/features/doctor-availability';
 import { ROUTES } from '@/shared/config';
 import { pluralize, useAsyncData } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
@@ -13,7 +14,10 @@ export const DoctorDetailsPage: React.FC = () => {
     const isValidId = Number.isInteger(doctorId) && doctorId > 0;
 
     const { data, error, isLoading, retry } = useAsyncData(`doctor:${doctorId}`, () =>
-        isValidId ? doctorApi.getDoctorById(doctorId) : Promise.reject({ status: 404 }),
+        isValidId
+            ? // Скрытого специалиста сайт не показывает, даже если открыть его адрес напрямую
+              doctorApi.getDoctorById(doctorId).then((details) => (details.isActive ? details : Promise.reject({ status: 404 })))
+            : Promise.reject({ status: 404 }),
     );
     // Пока грузится другой врач, не показываем предыдущего
     const doctor = data && data.id === doctorId ? data : undefined;
@@ -131,6 +135,13 @@ export const DoctorDetailsPage: React.FC = () => {
                             <p className={styles.description}>{doctor.description}</p>
                         </section>
                     )}
+
+                    <section className={styles.block}>
+                        <h2 className={styles.blockTitle}>Расписание приёма</h2>
+                        <div className={styles.availability}>
+                            <DoctorAvailability doctorId={doctor.id} />
+                        </div>
+                    </section>
 
                     <div className={styles.booking}>
                         <div>

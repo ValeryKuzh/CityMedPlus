@@ -1,0 +1,175 @@
+.location {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-sm);
+    background: #fafcfb;
+}
+
+.locationHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+}
+
+.locationTitle {
+    flex: 1 1 200px;
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.mainRadio {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mainRadio input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--c-teal-deep);
+}
+
+/* Списки строк: ориентиры, телефоны */
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.list > .btn {
+    align-self: flex-start;
+}
+
+.legend {
+    padding: 0;
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.legendHint {
+    margin-top: -6px;
+    font-size: 0.86rem;
+    color: var(--c-muted);
+}
+
+.listRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+}
+
+.listRow > .iconButton {
+    margin-top: 26px;
+}
+
+.listError,
+.sideError {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #b23b33;
+}
+
+.phone {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--c-line);
+}
+
+.phoneMain {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px auto;
+    align-items: start;
+    gap: 12px;
+}
+
+.phoneMain > .iconButton {
+    margin-top: 26px;
+}
+
+.messengers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+}
+
+.social {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--c-line);
+}
+
+.social > .iconButton {
+    margin-top: 26px;
+}
+
+.iconButton {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--c-muted);
+}
+
+.iconButton:hover {
+    background: #fbeceb;
+    color: #b23b33;
+}
+
+@media (max-width: 1500px) {
+    .social {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .social > :nth-child(2),
+    .social > :nth-child(3) {
+        grid-column: 1 / -1;
+    }
+
+    .social > .iconButton {
+        grid-column: 2;
+        grid-row: 1;
+        margin-top: 26px;
+    }
+}
+
+@media (max-width: 760px) {
+    .phoneMain {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .phoneMain > :nth-child(2) {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .phoneMain > .iconButton {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .location {
+        padding: 16px;
+    }
+}

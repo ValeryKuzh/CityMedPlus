@@ -71,6 +71,7 @@ public class MedicalServicesController : ControllerBase
     /// Добавляет услугу.
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -87,6 +88,7 @@ public class MedicalServicesController : ControllerBase
     /// Изменяет услугу.
     /// </summary>
     [HttpPut("{id:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -106,6 +108,7 @@ public class MedicalServicesController : ControllerBase
     /// Удаляет услугу насовсем (чтобы временно убрать с сайта — скрыть через PUT с isActive = false).
     /// </summary>
     [HttpDelete("{id:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

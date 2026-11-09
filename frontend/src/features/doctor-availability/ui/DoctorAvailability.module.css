@@ -1,0 +1,130 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 640px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.weekday {
+    padding-bottom: 2px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--c-muted);
+}
+
+.empty {
+    min-height: 64px;
+}
+
+.day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 64px;
+    padding: 6px 2px;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    text-align: center;
+}
+
+.dayNumber {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.dayState {
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.free {
+    background: var(--c-green-soft);
+    color: var(--c-green-deep);
+}
+
+.few {
+    background: #fbf0dc;
+    color: #8a5a0a;
+}
+
+.busy {
+    background: #f4dede;
+    color: #9c2f2f;
+}
+
+.none {
+    background: var(--c-bg);
+    color: var(--c-muted);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.legendItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--c-ink);
+}
+
+.legendMark {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+}
+
+.note {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--c-muted);
+}
+
+.skeleton {
+    max-width: 640px;
+    height: 290px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, #edf3f2 25%, #f7faf9 50%, #edf3f2 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+@media (max-width: 560px) {
+    .grid {
+        gap: 4px;
+    }
+
+    .day,
+    .empty {
+        min-height: 52px;
+    }
+
+    .dayState {
+        display: none;
+    }
+}

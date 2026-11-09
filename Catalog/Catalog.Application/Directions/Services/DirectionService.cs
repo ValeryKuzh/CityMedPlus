@@ -30,19 +30,12 @@ internal class DirectionService : IDirectionService
     public Task<IReadOnlyList<DirectionResponse>> GetAllAsync(GetDirectionsRequest filter, CancellationToken cancellationToken = default) =>
         _directionRepository.FindCollectionAsync(
             new DirectionsListSpecification(filter.IncludeInactive),
-            d => new DirectionResponse
-            {
-                Id = d.Id,
-                Title = d.Title,
-                Slug = d.Slug,
-                Description = d.Description,
-                SpecialtyId = d.SpecialtyId,
-                SortOrder = d.SortOrder,
-                IsActive = d.IsActive,
-                ServicesCount = d.Services.Count(s => s.IsActive),
-                MinPrice = d.Services.Where(s => s.IsActive).Min(s => (decimal?)s.Price),
-            },
+            ToSummary,
             cancellationToken);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<DirectionResponse>> GetBySpecialtyAsync(int specialtyId, CancellationToken cancellationToken = default) =>
+        _directionRepository.FindCollectionAsync(new DirectionsBySpecialtySpecification(specialtyId), ToSummary, cancellationToken);
 
     /// <inheritdoc />
     public async Task<DirectionDetailsResponse> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
@@ -146,6 +139,19 @@ internal class DirectionService : IDirectionService
         direction.SortOrder = request.SortOrder;
         direction.IsActive = request.IsActive;
     }
+
+    private static readonly Expression<Func<DbDirection, DirectionResponse>> ToSummary = d => new DirectionResponse
+    {
+        Id = d.Id,
+        Title = d.Title,
+        Slug = d.Slug,
+        Description = d.Description,
+        SpecialtyId = d.SpecialtyId,
+        SortOrder = d.SortOrder,
+        IsActive = d.IsActive,
+        ServicesCount = d.Services.Count(s => s.IsActive),
+        MinPrice = d.Services.Where(s => s.IsActive).Min(s => (decimal?)s.Price),
+    };
 
     /// <summary>Проекция страницы направления: услуги по порядку, скрытые — только по запросу.</summary>
     private static Expression<Func<DbDirection, DirectionDetailsResponse>> ToDetails(bool includeInactiveServices) =>

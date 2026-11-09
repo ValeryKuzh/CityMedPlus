@@ -11,7 +11,7 @@ using Shared.Web.Authorization;
 namespace Booking.API.Controllers;
 
 /// <summary>
-/// Лист ожидания. Встать в него может любой (с лимитами); работа с заявками — менеджерам и администраторам.
+/// Заявки на запись. Оставить заявку может любой (с лимитами); работа с заявками — менеджерам и администраторам.
 /// </summary>
 [ApiController]
 [Route("api/waitlist")]
@@ -21,13 +21,13 @@ public class WaitlistController : ControllerBase
 {
     private readonly IWaitlistService _waitlistService;
 
-    /// <summary>Создаёт контроллер листа ожидания.</summary>
+    /// <summary>Создаёт контроллер заявок.</summary>
     public WaitlistController(IWaitlistService waitlistService)
     {
         _waitlistService = waitlistService;
     }
 
-    /// <summary>Заявка в лист ожидания с сайта (не больше 3 активных на номер).</summary>
+    /// <summary>Заявка на запись с сайта: даты и часть дня, перезвонит администратор (не больше 3 открытых на номер).</summary>
     /// <response code="429">Слишком много запросов.</response>
     [HttpPost]
     [AllowAnonymous]
@@ -42,7 +42,7 @@ public class WaitlistController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, joined);
     }
 
-    /// <summary>Заявки (по умолчанию активные) с подходящим свободным временем.</summary>
+    /// <summary>Заявки (по умолчанию новые) с подходящим свободным временем.</summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -50,7 +50,7 @@ public class WaitlistController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<WaitlistEntryResponse>>> GetAll([FromQuery] GetWaitlistRequest filter, CancellationToken cancellationToken) =>
         Ok(await _waitlistService.GetAllAsync(filter, cancellationToken));
 
-    /// <summary>Записывает пациента из листа ожидания и закрывает заявку.</summary>
+    /// <summary>Записывает пациента по заявке и закрывает её.</summary>
     /// <response code="404">Заявка не найдена.</response>
     /// <response code="409">Заявка закрыта или время занято.</response>
     [HttpPost("{id:int:min(1)}/book")]
@@ -74,6 +74,21 @@ public class WaitlistController : ControllerBase
     public async Task<IActionResult> UpdateStatus(int id, UpdateWaitlistStatusRequest request, CancellationToken cancellationToken)
     {
         await _waitlistService.UpdateStatusAsync(id, request, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Удаляет закрытую заявку (записанную или отменённую).</summary>
+    /// <response code="404">Заявка не найдена.</response>
+    /// <response code="409">Заявка ещё открыта — сначала закройте её.</response>
+    [HttpDelete("{id:int:min(1)}")]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        await _waitlistService.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
 }

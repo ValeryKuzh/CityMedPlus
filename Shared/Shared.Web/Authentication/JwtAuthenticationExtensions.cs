@@ -58,6 +58,8 @@ public static class JwtAuthenticationExtensions
             .AddPolicy(AppPolicies.ContentManagement, policy =>
                 policy.RequireRole(AppRoles.Administrator, AppRoles.Manager))
             .AddPolicy(AppPolicies.UserManagement, policy =>
+                policy.RequireRole(AppRoles.Administrator))
+            .AddPolicy(AppPolicies.ClinicSetup, policy =>
                 policy.RequireRole(AppRoles.Administrator));
 
         return services;

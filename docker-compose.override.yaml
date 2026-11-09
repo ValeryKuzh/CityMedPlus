@@ -57,6 +57,20 @@ services:
       <<: *dev-api-environment
       Database__SeedDemoData: "true"
 
+  content-db:
+    ports:
+      - "${CONTENT_DB_PORT:-54324}:5432"
+
+  content-api:
+    ports:
+      - "${CONTENT_API_PORT:-5004}:8080"
+    environment:
+      <<: *dev-api-environment
+      Database__SeedDemoData: "true"
+      # Обложки новостей открываются в браузере напрямую из MinIO; бакет создаётся сам при старте
+      Storage__PublicBaseUrl: http://localhost:${STORAGE_PORT:-9000}
+      Storage__InitializeBucket: "true"
+
   storage:
     ports:
       # 9000 — S3 API (файлы по прямым ссылкам), 9001 — веб-консоль MinIO (логин и пароль из Storage/.env)

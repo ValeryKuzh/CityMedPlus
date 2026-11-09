@@ -24,7 +24,7 @@ public record MedicalServiceRequest
     [Range(5, 600)]
     public int? DurationMinutes { get; init; }
 
-    /// <summary>true — доступна онлайн-запись; тогда нужна длительность.</summary>
+    /// <summary>true — услугу можно заказать через заявку на сайте; тогда нужна длительность.</summary>
     public bool IsOnlineBookable { get; init; }
 
     /// <summary>Памятка пациенту: как подготовиться.</summary>

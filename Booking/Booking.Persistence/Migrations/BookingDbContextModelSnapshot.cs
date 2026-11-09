@@ -38,10 +38,6 @@ namespace Booking.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ClientIp")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
                     b.Property<string>("Comment")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -103,8 +99,6 @@ namespace Booking.Persistence.Migrations
                     b.HasIndex("ShiftId");
 
                     b.HasIndex("StartAt");
-
-                    b.HasIndex("ClientIp", "CreatedAt");
 
                     b.HasIndex("DoctorId", "StartAt");
 
@@ -238,6 +232,11 @@ namespace Booking.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<int>("PreferredTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<int>("ServiceId")
                         .HasColumnType("integer");

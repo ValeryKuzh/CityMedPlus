@@ -14,7 +14,7 @@ interface IBookableServiceRowProps {
     doctorId?: number;
 }
 
-/** Строка прайса с записью прямо в ней: «Записаться» раскрывает выбор времени и контакты. */
+/** Строка прайса с записью прямо в ней: «Записаться» раскрывает форму заявки: даты, часть дня и телефон. */
 export const BookableServiceRow: React.FC<IBookableServiceRowProps> = ({ service, open, onToggle, showDirection, doctorId }) => (
     <ServicePriceRow
         id={`service-${service.id}`}

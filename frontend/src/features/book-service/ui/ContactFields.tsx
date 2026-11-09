@@ -8,7 +8,7 @@ interface IContactFieldsProps {
     onChange: (values: IContactValues) => void;
 }
 
-/** Имя, телефон, комментарий и согласие — общие для записи и листа ожидания. */
+/** Имя, телефон, комментарий и согласие — общие для формы заявки. */
 export const ContactFields: React.FC<IContactFieldsProps> = ({ values, errors, onChange }) => {
     const set = <K extends keyof IContactValues>(key: K, value: IContactValues[K]) => onChange({ ...values, [key]: value });
 
@@ -16,7 +16,7 @@ export const ContactFields: React.FC<IContactFieldsProps> = ({ values, errors, o
         <>
             <div className={styles.fields}>
                 <label className={styles.field}>
-                    <span className={styles.label}>Как к вам обращаться</span>
+                    <span className={styles.label}>Фамилия Имя (Отчество, если есть)</span>
                     <input
                         className={styles.input}
                         value={values.patientName}
@@ -24,7 +24,7 @@ export const ContactFields: React.FC<IContactFieldsProps> = ({ values, errors, o
                         maxLength={100}
                         autoComplete="name"
                         aria-invalid={Boolean(errors.patientName)}
-                        placeholder="Имя и фамилия"
+                        placeholder="Иванов Иван Иванович"
                     />
                     {errors.patientName && <span className={styles.error}>{errors.patientName}</span>}
                 </label>

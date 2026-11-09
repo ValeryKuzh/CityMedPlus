@@ -57,6 +57,7 @@ public class SpecialtiesController : ControllerBase
     /// <response code="400">Данные не прошли проверку.</response>
     /// <response code="409">Специальность с таким названием уже есть.</response>
     [HttpPost]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [Consumes("application/json")]
@@ -79,6 +80,7 @@ public class SpecialtiesController : ControllerBase
     /// <response code="404">Специальность не найдена.</response>
     /// <response code="409">Другая специальность с таким названием уже есть.</response>
     [HttpPut("{id:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [Consumes("application/json")]
@@ -103,6 +105,7 @@ public class SpecialtiesController : ControllerBase
     /// <response code="404">Специальность не найдена.</response>
     /// <response code="409">Специальность назначена врачам.</response>
     [HttpDelete("{id:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

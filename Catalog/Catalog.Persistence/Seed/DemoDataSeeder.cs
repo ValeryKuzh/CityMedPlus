@@ -28,7 +28,7 @@ internal static class DemoDataSeeder
             for (var i = 0; i < services.Length; i++)
             {
                 services[i].SortOrder = (i + 1) * 10;
-                // На анализы — живая очередь, онлайн-записи нет
+                // На анализы — живая очередь, заявка на сайте не нужна
                 if (slug == "analizy")
                 {
                     services[i].IsOnlineBookable = false;

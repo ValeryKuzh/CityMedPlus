@@ -1,4 +1,5 @@
 using Booking.Domain.Entities;
+using Booking.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -15,6 +16,9 @@ internal class DbWaitlistEntryConfiguration : IEntityTypeConfiguration<DbWaitlis
 
         builder.Property(e => e.Id)
             .ValueGeneratedOnAdd();
+
+        builder.Property(e => e.PreferredTime)
+            .HasDefaultValue(DbPreferredTime.Any);
 
         builder.Property(e => e.ServiceTitle)
             .IsRequired()

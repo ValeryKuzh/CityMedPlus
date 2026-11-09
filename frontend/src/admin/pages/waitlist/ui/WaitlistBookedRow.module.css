@@ -1,0 +1,168 @@
+.row {
+    display: grid;
+    grid-template-columns: minmax(200px, 0.9fr) minmax(220px, 1fr) minmax(280px, 1.4fr) auto;
+    align-items: start;
+    gap: 12px 24px;
+    padding: 16px 18px;
+}
+
+.row + .row {
+    border-top: 1px solid var(--c-line);
+}
+
+.block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.caption {
+    margin-bottom: 2px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+}
+
+.phone {
+    font-size: 1.1rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-teal-deep);
+    white-space: nowrap;
+}
+
+.name {
+    font-weight: 700;
+}
+
+.service {
+    font-weight: 600;
+}
+
+.muted {
+    font-size: 0.85rem;
+    color: var(--c-muted);
+}
+
+.comment {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    max-width: 100%;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--c-muted);
+}
+
+.clamped {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.more {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--c-teal-deep);
+    cursor: pointer;
+}
+
+.visit {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+    padding: 12px 16px;
+    border-left: 4px solid var(--c-teal-deep);
+    border-radius: var(--radius-sm);
+    background: var(--c-green-soft);
+    overflow-wrap: anywhere;
+}
+
+.visitCancelled {
+    border-left-color: #b23b33;
+    background: #fbeceb;
+}
+
+.visitCancelled .date,
+.visitCancelled .time,
+.visitCancelled .doctor {
+    color: var(--c-muted);
+}
+
+.date {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.time {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-teal-deep);
+}
+
+.doctor {
+    font-weight: 600;
+}
+
+.chip {
+    margin-top: 4px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.chipPending {
+    background: #fdf1d6;
+    color: #8a5a06;
+}
+
+.chipCancelled {
+    background: #f6d6d3;
+    color: #b23b33;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 1280px) {
+    .row {
+        grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr);
+    }
+
+    .wide,
+    .actions {
+        grid-column: 1 / 3;
+    }
+
+    .actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 720px) {
+    .row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wide,
+    .actions {
+        grid-column: auto;
+    }
+}

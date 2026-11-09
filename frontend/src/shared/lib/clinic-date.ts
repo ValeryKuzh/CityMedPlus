@@ -1,12 +1,18 @@
 // Даты и время расписания приходят строками местного времени клиники: «2026-11-09T14:30:00».
 // Работаем со строками напрямую, без new Date(...) — иначе браузер в другом часовом поясе сдвинет время.
 
-const CLINIC_TIME_ZONE = 'Europe/Minsk';
+export const CLINIC_TIME_ZONE = 'Europe/Minsk';
 
 /** Сегодня по времени клиники: «2026-11-09». */
 export function clinicToday(): string {
     // en-CA форматирует дату как YYYY-MM-DD
     return new Intl.DateTimeFormat('en-CA', { timeZone: CLINIC_TIME_ZONE }).format(new Date());
+}
+
+/** Сейчас по времени клиники: «2026-11-09T14:30:00». */
+export function clinicNow(): string {
+    // sv-SE форматирует как «2026-11-09 14:30:00»
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: CLINIC_TIME_ZONE, dateStyle: 'short', timeStyle: 'medium' }).format(new Date()).replace(' ', 'T');
 }
 
 /** «2026-11-09» + n дней. */

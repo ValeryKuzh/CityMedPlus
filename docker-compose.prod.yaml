@@ -52,6 +52,13 @@ services:
     environment:
       <<: *prod-api-environment
 
+  content-api:
+    <<: *prod-api
+    ports:
+      - "127.0.0.1:${CONTENT_API_PORT:-5004}:8080"
+    environment:
+      <<: *prod-api-environment
+
   storage:
     <<: *prod-api
     ports:

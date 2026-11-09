@@ -1,0 +1,50 @@
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 14px;
+    padding: 4px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface);
+}
+
+.tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--c-muted);
+    cursor: pointer;
+}
+
+.tab:hover {
+    color: var(--c-ink);
+}
+
+.tabOn,
+.tabOn:hover {
+    background: var(--c-teal-ink);
+    color: #fff;
+}
+
+.count {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: rgba(20, 70, 66, 0.12);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabOn .count {
+    background: rgba(255, 255, 255, 0.22);
+}

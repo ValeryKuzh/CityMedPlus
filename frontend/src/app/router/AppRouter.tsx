@@ -4,12 +4,16 @@ import { ROUTES, SITE_SECTIONS } from '@/shared/config';
 import { MainPage } from '@/pages/main';
 import { DoctorsCatalogPage } from '@/pages/doctors-catalog';
 import { DoctorDetailsPage } from '@/pages/doctor-details';
-import { SectionPlaceholderPage } from '@/pages/section-placeholder';
+import { AboutPage } from '@/pages/about';
+import { InsurancePage } from '@/pages/insurance';
 import { ContactsPage } from '@/pages/contacts';
 import { DirectionsPage } from '@/pages/directions';
 import { AppointmentPage } from '@/pages/appointment';
 import { DirectionPage } from '@/pages/direction';
 import { PricesPage } from '@/pages/prices';
+import { NewsPage } from '@/pages/news';
+import { NotFoundPage } from '@/pages/not-found';
+import { NewsDetailsPage } from '@/pages/news-details';
 import { MainLayout } from '../layouts/MainLayout';
 
 export const AppRouter: React.FC = () => (
@@ -23,11 +27,12 @@ export const AppRouter: React.FC = () => (
             <Route path={`${ROUTES.directions}/:slug`} element={<DirectionPage />} />
             <Route path={ROUTES.prices} element={<PricesPage />} />
             <Route path={ROUTES.analyses} element={<Navigate to={SITE_SECTIONS.analyses.path} replace />} />
-            <Route path={ROUTES.insurance} element={<SectionPlaceholderPage sectionId="insurance" />} />
-            <Route path={ROUTES.about} element={<SectionPlaceholderPage sectionId="about" />} />
-            <Route path={ROUTES.news} element={<SectionPlaceholderPage sectionId="news" />} />
+            <Route path={ROUTES.insurance} element={<InsurancePage />} />
+            <Route path={ROUTES.about} element={<AboutPage />} />
+            <Route path={ROUTES.news} element={<NewsPage />} />
+            <Route path={`${ROUTES.news}/:id`} element={<NewsDetailsPage />} />
             <Route path={ROUTES.contacts} element={<ContactsPage />} />
-            <Route path="*" element={<MainPage />} />
+            <Route path="*" element={<NotFoundPage />} />
         </Route>
     </Routes>
 );

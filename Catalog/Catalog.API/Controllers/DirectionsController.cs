@@ -75,6 +75,21 @@ public class DirectionsController : ControllerBase
     }
 
     /// <summary>
+    /// Направления, привязанные к специальности (в том числе скрытые). Админка вызывает перед удалением
+    /// специальности в сервисе врачей: если список не пуст, специальность удалять нельзя.
+    /// </summary>
+    /// <param name="specialtyId">Идентификатор специальности из сервиса врачей.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    [HttpGet("by-specialty/{specialtyId:int:min(1)}")]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(IReadOnlyList<DirectionResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<DirectionResponse>>> GetBySpecialty(
+        int specialtyId,
+        CancellationToken cancellationToken) =>
+        Ok(await _directionService.GetBySpecialtyAsync(specialtyId, cancellationToken));
+
+    /// <summary>
     /// Направление со всеми услугами, включая скрытые (для администрирования).
     /// </summary>
     /// <param name="id">Идентификатор направления.</param>
@@ -92,6 +107,7 @@ public class DirectionsController : ControllerBase
     /// Добавляет направление. Адрес страницы без указания сформируется из названия.
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -109,6 +125,7 @@ public class DirectionsController : ControllerBase
     /// Изменяет направление.
     /// </summary>
     [HttpPut("{id:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -129,6 +146,7 @@ public class DirectionsController : ControllerBase
     /// Удаляет пустое направление. Если в нём есть услуги — 409 (направление можно скрыть).
     /// </summary>
     [HttpDelete("{id:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

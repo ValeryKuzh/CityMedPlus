@@ -1,13 +1,15 @@
 import React, { useMemo, useState, type FormEvent } from 'react';
-import { bookingApi, normalizePhone } from '@/entities/booking';
+import { normalizePhone } from '@/entities/booking';
 import { getDoctorFullName } from '@/entities/doctor';
 import { clinicToday, timePart, useAsyncData } from '@/shared/lib';
 import { catalogAdminApi } from '@/admin/features/manage-catalog';
 import { doctorsAdminApi } from '@/admin/features/manage-doctors';
 import { Dialog } from '@/admin/shared/ui/dialog';
 import { Field } from '@/admin/shared/ui/field';
+import { Checkbox } from '@/admin/shared/ui/checkbox';
 import { getApiErrorMessage, getValidationErrors } from '@/admin/shared/lib';
 import { bookingAdminApi } from '../api/booking-admin.api';
+import { ServicePicker } from './ServicePicker';
 import styles from './BookingDialogs.module.css';
 
 interface IManualBookingDialogProps {
@@ -43,8 +45,8 @@ export const ManualBookingDialog: React.FC<IManualBookingDialogProps> = ({ onClo
         specialtyId ? doctorsAdminApi.getBySpecialty(specialtyId) : Promise.resolve([]),
     );
     const slots = useAsyncData(`admin-manual-slots:${serviceId}:${doctorId}:${date}`, () =>
-        service?.isOnlineBookable && doctorId
-            ? bookingApi.getSlots({ serviceId: Number(serviceId), doctorId: Number(doctorId), from: date, to: date }).catch(() => [])
+        service && doctorId
+            ? bookingAdminApi.getSlots({ serviceId: Number(serviceId), doctorId: Number(doctorId), from: date, to: date }).catch(() => [])
             : Promise.resolve([]),
     );
 
@@ -88,46 +90,37 @@ export const ManualBookingDialog: React.FC<IManualBookingDialogProps> = ({ onClo
                     </p>
                 )}
 
-                <div className={styles.grid2}>
-                    <Field label="Услуга" htmlFor="manual-service" required error={errors.serviceId}>
-                        <select
-                            id="manual-service"
-                            className="admin-input"
-                            value={serviceId}
-                            onChange={(e) => {
-                                setServiceId(e.target.value);
-                                setDoctorId('');
-                                setTime('');
-                            }}
-                        >
-                            <option value="">Выберите услугу</option>
-                            {bookable.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                    {item.directionTitle} — {item.title} ({item.durationMinutes} мин)
-                                </option>
-                            ))}
-                        </select>
-                    </Field>
-                    <Field label="Специалист" htmlFor="manual-doctor" required error={errors.doctorId}>
-                        <select
-                            id="manual-doctor"
-                            className="admin-input"
-                            value={doctorId}
-                            disabled={!service}
-                            onChange={(e) => {
-                                setDoctorId(e.target.value);
-                                setTime('');
-                            }}
-                        >
-                            <option value="">{service && doctors.data?.length === 0 ? 'Нет специалистов направления' : 'Выберите специалиста'}</option>
-                            {(doctors.data ?? []).map((doctor) => (
-                                <option key={doctor.id} value={doctor.id}>
-                                    {getDoctorFullName(doctor)}
-                                </option>
-                            ))}
-                        </select>
-                    </Field>
-                </div>
+                <Field label="Услуга" htmlFor="service-search" required error={errors.serviceId}>
+                    <ServicePicker
+                        services={bookable}
+                        value={serviceId}
+                        onChange={(id) => {
+                            setServiceId(id);
+                            setDoctorId('');
+                            setTime('');
+                        }}
+                    />
+                </Field>
+
+                <Field label="Специалист" htmlFor="manual-doctor" required error={errors.doctorId}>
+                    <select
+                        id="manual-doctor"
+                        className="admin-input"
+                        value={doctorId}
+                        disabled={!service}
+                        onChange={(e) => {
+                            setDoctorId(e.target.value);
+                            setTime('');
+                        }}
+                    >
+                        <option value="">{service && doctors.data?.length === 0 ? 'Нет специалистов направления' : 'Выберите специалиста'}</option>
+                        {(doctors.data ?? []).map((doctor) => (
+                            <option key={doctor.id} value={doctor.id}>
+                                {getDoctorFullName(doctor)}
+                            </option>
+                        ))}
+                    </select>
+                </Field>
 
                 <div className={styles.grid2}>
                     <Field label="День" htmlFor="manual-date" required>
@@ -183,10 +176,9 @@ export const ManualBookingDialog: React.FC<IManualBookingDialogProps> = ({ onClo
                     <input id="manual-comment" className="admin-input" value={comment} maxLength={500} onChange={(e) => setComment(e.target.value)} />
                 </Field>
 
-                <label className={styles.checkbox}>
-                    <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-                    Сразу подтверждена — с пациентом уже договорились
-                </label>
+                <Checkbox checked={confirmed} onChange={setConfirmed}>
+                    Сразу подтверждена: с пациентом уже договорились
+                </Checkbox>
 
                 <div className={styles.actions}>
                     <button type="submit" className="btn btn--accent" disabled={busy}>

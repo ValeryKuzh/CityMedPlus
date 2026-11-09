@@ -1,8 +1,9 @@
-/** Статус заявки в листе ожидания. */
-export type WaitlistStatus = 'Active' | 'Booked' | 'Cancelled';
+/** Статус заявки пациента: новая (перезвонить), в брони (ждёт времени), записан, закрыта. */
+export type WaitlistStatus = 'New' | 'Reserve' | 'Booked' | 'Cancelled';
 
 export const WAITLIST_STATUS_LABEL: Record<WaitlistStatus, string> = {
-    Active: 'Ждут',
+    New: 'Перезвонить',
+    Reserve: 'В брони',
     Booked: 'Записаны',
     Cancelled: 'Закрыты',
 };

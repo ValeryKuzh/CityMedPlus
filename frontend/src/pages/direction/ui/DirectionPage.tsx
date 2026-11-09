@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { getMainPhone, useClinic } from '@/entities/clinic';
 import { catalogApi, getDirectionIcon } from '@/entities/catalog';
 import { BookableServiceRow } from '@/features/book-service';
 import { doctorApi, DoctorPhoto, getDoctorFullName } from '@/entities/doctor';
-import { MAIN_PHONE, ROUTES, SITE_SECTIONS } from '@/shared/config';
+import { ROUTES, SITE_SECTIONS } from '@/shared/config';
 import { formatPhoneHref, isNotFoundError, pluralize, useAsyncData } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
 import { PageIntro } from '@/shared/ui/page-intro';
@@ -11,6 +12,7 @@ import styles from './DirectionPage.module.css';
 
 /** Страница направления: услуги с ценами и подготовкой, врачи этой специальности, запись. */
 export const DirectionPage: React.FC = () => {
+    const mainPhone = getMainPhone(useClinic());
     const [openId, setOpenId] = useState<number | null>(null);
     const { slug = '' } = useParams();
     const direction = useAsyncData(`catalog-direction:${slug}`, () => catalogApi.getDirectionBySlug(slug));
@@ -134,9 +136,9 @@ export const DirectionPage: React.FC = () => {
                         <section className={styles.cta}>
                             <h2 className={styles.ctaTitle}>Не знаете, какая услуга нужна?</h2>
                             <p className={styles.ctaText}>Позвоните — администратор подскажет и запишет к нужному специалисту.</p>
-                            <a href={formatPhoneHref(MAIN_PHONE.number)} className="btn btn--light btn--sm">
+                            <a href={formatPhoneHref(mainPhone.number)} className="btn btn--light btn--sm">
                                 <Icon name="phone" />
-                                {MAIN_PHONE.number}
+                                {mainPhone.number}
                             </a>
                             <Link to={ROUTES.appointment} className="btn btn--accent btn--sm">
                                 Записаться онлайн

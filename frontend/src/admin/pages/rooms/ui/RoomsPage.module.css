@@ -1,108 +1,168 @@
-.back {
-    display: inline-flex;
+.message {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.9rem;
-    font-weight: 700;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--c-green-soft);
+    font-weight: 600;
+    color: var(--c-green-deep);
+}
+
+.messageError {
+    background: #fbeceb;
+    color: #b23b33;
+}
+
+.messageClose {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.state {
+    padding: 56px 24px;
+    border: 1px dashed var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    color: var(--c-muted);
+    text-align: center;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+/* Названия кабинетов бывают длинными: на узких экранах карточки одна под другой, рядом они только на очень широких */
+@media (min-width: 1700px) {
+    .columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+}
+
+.cardTitle {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.hint,
+.muted {
+    font-size: 0.85rem;
     color: var(--c-muted);
 }
 
-.back:hover {
-    color: var(--c-teal-deep);
-}
-
-.addForm {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 360px) auto;
-    gap: 10px;
-    margin-bottom: 24px;
-}
-
 .group {
-    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .groupTitle {
-    margin-bottom: 10px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--c-teal-deep);
 }
 
-.empty {
-    color: var(--c-muted);
-}
-
 .list {
+    display: flex;
+    flex-direction: column;
     margin: 0;
     padding: 0;
     list-style: none;
-    border: 1px solid var(--c-line);
-    border-radius: var(--radius);
-    background: var(--c-surface);
-    overflow: hidden;
 }
 
 .row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 1.2fr);
     align-items: center;
-    gap: 16px;
-    padding: 12px 18px;
+    gap: 12px;
+    padding: 10px 0;
 }
 
 .row + .row {
     border-top: 1px solid var(--c-line);
 }
 
-.rowOff .info {
+.who {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
 }
 
-.doctors {
-    font-size: 0.85rem;
-    color: var(--c-muted);
+.select {
+    width: 100%;
+    max-width: 460px;
+    justify-self: end;
 }
 
-.doctors a {
-    font-weight: 600;
-    color: var(--c-teal-deep);
+.addForm {
+    display: grid;
+    grid-template-columns: minmax(180px, auto) minmax(0, 1fr) auto;
+    gap: 10px;
 }
 
-.title {
-    color: var(--c-muted);
+.nameInput {
+    min-width: 0;
 }
 
-.title {
+/* Строка кабинета: название, сколько сидит, переключатель, удаление */
+.roomMain {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.group .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+}
+
+/* Переключатель и «Удалить» стоят на одной линии с полем названия, а не посередине всей строки */
+.controls {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-weight: 700;
+    gap: 16px;
+    min-height: 46px;
 }
 
-.badge {
-    padding: 3px 10px;
-    border-radius: var(--radius-pill);
-    background: #edf0ef;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--c-muted);
-}
+@media (max-width: 640px) {
+    select.select {
+        padding-left: 10px;
+        padding-right: 32px;
+        font-size: 0.9rem;
+    }
 
-.actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-@media (max-width: 760px) {
     .addForm,
     .row {
+        grid-template-columns: 1fr;
+    }
+
+    .group .row {
         grid-template-columns: 1fr;
     }
 }

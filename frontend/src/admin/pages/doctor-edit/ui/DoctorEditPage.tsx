@@ -20,6 +20,7 @@ import {
     type IDoctorRoom,
     type IDoctorRoomValue,
 } from '@/admin/features/manage-booking';
+import { RemovalDialog, useDoctorRemoval } from '@/admin/features/manage-removal';
 import { getApiErrorMessage, getValidationErrors } from '@/admin/shared/lib';
 import { PageHeader } from '@/admin/shared/ui/page-header';
 import styles from './DoctorEditPage.module.css';
@@ -46,6 +47,14 @@ export const DoctorEditPage: React.FC = () => {
     const [submitting, setSubmitting] = useState(false);
     const [serverErrors, setServerErrors] = useState<DoctorFormErrors>({});
     const [submitError, setSubmitError] = useState<string | null>(null);
+
+    const removal = useDoctorRemoval({
+        onDone: (removed) => navigate('/doctors', { state: { message: `${getDoctorFullName(removed)}: карточка удалена, смены и кабинет убраны.` } }),
+        onPrepareError: (text) => {
+            setSubmitError(`Не удалось проверить расписание специалиста: ${text}`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+    });
 
     const back = (
         <Link to="/doctors" className={styles.back}>
@@ -138,23 +147,8 @@ export const DoctorEditPage: React.FC = () => {
         return note;
     };
 
-    const handleDelete = async () => {
-        const existing = doctor.data;
-        if (!existing) return;
-        const name = getDoctorFullName(existing);
-        if (!window.confirm(`Удалить «${name}» навсегда? Карточка и фото удалятся, отменить это нельзя.
-
-Чтобы временно убрать специалиста с сайта, выключите «Показывать на сайте».`)) return;
-
-        setSubmitting(true);
-        try {
-            await doctorsAdminApi.deletePermanently(existing.id);
-            navigate('/doctors', { state: { message: `${name}: карточка удалена.` } });
-        } catch (error) {
-            setSubmitError(getApiErrorMessage(error, 'Не удалось удалить.'));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            setSubmitting(false);
-        }
+    const handleDelete = () => {
+        if (doctor.data) void removal.start(doctor.data);
     };
 
     const loadError = doctor.error ?? specialties.error;
@@ -195,7 +189,7 @@ export const DoctorEditPage: React.FC = () => {
         <>
             <PageHeader
                 title={existing ? getDoctorFullName(existing) : 'Новый специалист'}
-                description={existing ? existing.position : 'Заполните карточку — после сохранения специалист сразу появится на сайте.'}
+                description={existing ? existing.position : 'Карточка специалиста.'}
                 back={back}
                 actions={
                     existing?.isActive && (
@@ -235,6 +229,8 @@ export const DoctorEditPage: React.FC = () => {
                     )
                 }
             />
+
+            <RemovalDialog flow={removal.flow} />
         </>
     );
 };

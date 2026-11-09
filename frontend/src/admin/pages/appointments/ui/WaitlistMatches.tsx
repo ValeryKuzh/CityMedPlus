@@ -11,7 +11,7 @@ interface IWaitlistMatchesProps {
     onClose: () => void;
 }
 
-/** После отмены: кому из листа ожидания подходит освободившееся время — позвонить и записать в один клик. */
+/** После отмены: кому из брони подходит освободившееся время — позвонить и записать в один клик. */
 export const WaitlistMatches: React.FC<IWaitlistMatchesProps> = ({ entries, onBooked, onClose }) => {
     const [busyId, setBusyId] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export const WaitlistMatches: React.FC<IWaitlistMatchesProps> = ({ entries, onBo
         setError(null);
         try {
             await bookingAdminApi.bookFromWaitlist(entry.id, slot.doctorId, slot.startAt);
-            onBooked(`${entry.patientName} записан(а) из листа ожидания на ${formatDayMonth(datePart(slot.startAt))}, ${timePart(slot.startAt)}.`);
+            onBooked(`${entry.patientName} записан(а) из брони на ${formatDayMonth(datePart(slot.startAt))}, ${timePart(slot.startAt)}.`);
         } catch (caught) {
             setError(getApiErrorMessage(caught, 'Не удалось записать.'));
         } finally {
@@ -34,12 +34,12 @@ export const WaitlistMatches: React.FC<IWaitlistMatchesProps> = ({ entries, onBo
         <section className={styles.matches} aria-live="polite">
             <header className={styles.matchesHead}>
                 <Icon name="clock" size={20} />
-                <strong>Освободившееся время подходит людям из листа ожидания</strong>
+                <strong>Освободившееся время подходит людям из брони</strong>
                 <button type="button" className={styles.messageClose} onClick={onClose} aria-label="Закрыть">
                     <Icon name="close" size={16} strokeWidth={2.2} />
                 </button>
             </header>
-            <p className={styles.muted}>Позвоните им по очереди — первым встал в лист тот, кто выше.</p>
+            <p className={styles.muted}>Позвоните им по очереди — сначала тот, кто выше.</p>
             {error && <p className={styles.error}>{error}</p>}
             <ul className={styles.matchList}>
                 {entries.map((entry) => (

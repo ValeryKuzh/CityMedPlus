@@ -4,6 +4,7 @@ import { getDoctorFullName, type IDoctorSummary } from '@/entities/doctor';
 import { Icon } from '@/shared/ui/icon';
 import { Field } from '@/admin/shared/ui/field';
 import { formStyles as styles } from '@/admin/shared/ui/form-layout';
+import { Switch } from '@/admin/shared/ui/switch';
 import { DIRECTION_LIMITS, validateDirectionForm } from '../model/direction-form';
 import type { DirectionFormErrors, IDirectionFormValues } from '../model/direction-form-values';
 
@@ -91,7 +92,7 @@ export const DirectionForm: React.FC<IDirectionFormProps> = ({
                     <h2 className={styles.cardTitle}>Специалисты направления</h2>
                     {doctors === null ? (
                         <p className={styles.cardHint}>
-                            После сохранения направление появится в карточках специалистов — отметьте его у нужных врачей и медсестёр в разделе «Специалисты».
+                            Направление можно отметить в карточках специалистов в разделе «Специалисты».
                             На сайте они покажутся на странице направления.
                         </p>
                     ) : doctors.length === 0 ? (
@@ -145,16 +146,12 @@ export const DirectionForm: React.FC<IDirectionFormProps> = ({
 
             <aside className={styles.side}>
                 <section className={styles.card}>
-                    <label className={styles.toggle}>
-                        <input type="checkbox" checked={values.isActive} onChange={(e) => update('isActive', e.target.checked)} />
-                        <span className={styles.toggleTrack} aria-hidden="true" />
-                        <span>
-                            <strong>Показывать на сайте</strong>
-                            <span className={styles.toggleHint}>
-                                {values.isActive ? 'Направление и его услуги видны пациентам' : 'Скрыто вместе со всеми услугами'}
-                            </span>
-                        </span>
-                    </label>
+                    <Switch
+                        checked={values.isActive}
+                        onChange={(checked) => update('isActive', checked)}
+                        title="Показывать на сайте"
+                        hint={values.isActive ? 'Направление и его услуги видны пациентам' : 'Скрыто вместе со всеми услугами'}
+                    />
 
                     <p className={styles.note}>На сайте направления идут по алфавиту.</p>
                 </section>

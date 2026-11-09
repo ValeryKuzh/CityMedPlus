@@ -90,7 +90,7 @@ public class DoctorsController : ControllerBase
     /// <returns>Созданный врач; адрес ресурса — в заголовке Location.</returns>
     /// <response code="400">Данные не прошли проверку.</response>
     [HttpPost]
-    [Authorize(Policy = AppPolicies.ContentManagement)]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -114,7 +114,7 @@ public class DoctorsController : ControllerBase
     /// <response code="400">Данные не прошли проверку.</response>
     /// <response code="404">Врач не найден.</response>
     [HttpPut("{id:int:min(1)}")]
-    [Authorize(Policy = AppPolicies.ContentManagement)]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -138,7 +138,7 @@ public class DoctorsController : ControllerBase
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <response code="404">Врач не найден.</response>
     [HttpDelete("{id:int:min(1)}")]
-    [Authorize(Policy = AppPolicies.ContentManagement)]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -157,7 +157,7 @@ public class DoctorsController : ControllerBase
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <response code="404">Врач не найден.</response>
     [HttpDelete("{id:int:min(1)}/permanent")]
-    [Authorize(Policy = AppPolicies.ContentManagement)]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -178,7 +178,7 @@ public class DoctorsController : ControllerBase
     /// <response code="400">Файл не передан, пустой, слишком большой или не изображение.</response>
     /// <response code="404">Врач не найден.</response>
     [HttpPost("{id:int:min(1)}/photo")]
-    [Authorize(Policy = AppPolicies.ContentManagement)]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(DoctorPhotoRules.MaxRequestSizeBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = DoctorPhotoRules.MaxRequestSizeBytes)]
@@ -210,7 +210,7 @@ public class DoctorsController : ControllerBase
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <response code="404">Врач не найден.</response>
     [HttpDelete("{id:int:min(1)}/photo")]
-    [Authorize(Policy = AppPolicies.ContentManagement)]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

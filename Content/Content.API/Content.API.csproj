@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <!--
+      Точка входа микросервиса контента сайта (composition root).
+      Ссылается на Persistence только ради регистрации в DI: все его типы internal.
+    -->
+
+    <ItemGroup>
+      <ProjectReference Include="..\Content.Application\Content.Application.csproj" />
+      <ProjectReference Include="..\Content.Contracts\Content.Contracts.csproj" />
+      <ProjectReference Include="..\Content.Persistence\Content.Persistence.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Web\Shared.Web.csproj" />
+      <ProjectReference Include="..\..\Shared\Shared.Storage\Shared.Storage.csproj" />
+    </ItemGroup>
+
+</Project>

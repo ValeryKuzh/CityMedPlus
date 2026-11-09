@@ -1,0 +1,82 @@
+.content {
+    padding-top: 48px;
+    padding-bottom: 72px;
+}
+
+.article {
+    max-width: 760px;
+}
+
+.insurersTitle {
+    margin-top: 36px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+}
+
+.insurers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.insurer {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-sm);
+    background: var(--c-surface);
+    overflow-wrap: anywhere;
+}
+
+.insurerName {
+    font-weight: 800;
+}
+
+.insurerNote {
+    font-size: 0.92rem;
+    color: var(--c-muted);
+}
+
+.note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 32px;
+    padding: 16px 18px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-sm);
+    background: var(--c-surface);
+    overflow-wrap: anywhere;
+}
+
+.note svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--c-teal-deep);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+@media (max-width: 640px) {
+    .content {
+        padding-top: 32px;
+        padding-bottom: 48px;
+    }
+
+    .insurers {
+        grid-template-columns: 1fr;
+    }
+}

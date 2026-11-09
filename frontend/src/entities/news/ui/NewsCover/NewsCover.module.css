@@ -1,0 +1,23 @@
+.cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--c-teal-soft);
+}
+
+.image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--c-teal-soft) 0%, var(--c-green-soft) 100%);
+    color: var(--c-teal-deep);
+}

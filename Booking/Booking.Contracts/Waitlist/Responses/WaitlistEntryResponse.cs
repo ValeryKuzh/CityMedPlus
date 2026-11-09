@@ -2,7 +2,7 @@ using Booking.Contracts.Slots.Responses;
 
 namespace Booking.Contracts.Waitlist.Responses;
 
-/// <summary>Заявка в листе ожидания и подходящее ей свободное время.</summary>
+/// <summary>Заявка с сайта и подходящее ей свободное время.</summary>
 public record WaitlistEntryResponse
 {
     public required int Id { get; init; }
@@ -19,6 +19,8 @@ public record WaitlistEntryResponse
 
     public required DateOnly DateTo { get; init; }
 
+    public required PreferredTime PreferredTime { get; init; }
+
     public required string PatientName { get; init; }
 
     public required string PatientPhone { get; init; }
@@ -32,6 +34,9 @@ public record WaitlistEntryResponse
 
     public int? AppointmentId { get; init; }
 
-    /// <summary>Ближайшее свободное время, которое подходит заявке (только у активных).</summary>
+    /// <summary>Приём, на который записана заявка (есть, пока запись существует, даже отменённая).</summary>
+    public WaitlistAppointmentResponse? Appointment { get; init; }
+
+    /// <summary>Ближайшее свободное время, которое подходит заявке (у новых заявок и брони).</summary>
     public IReadOnlyList<SlotResponse> Matches { get; init; } = [];
 }

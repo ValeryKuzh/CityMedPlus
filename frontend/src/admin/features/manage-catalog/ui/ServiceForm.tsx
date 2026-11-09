@@ -1,6 +1,8 @@
 import React, { useState, type FormEvent } from 'react';
 import { formatDuration, ServicePriceRow, type IDirection } from '@/entities/catalog';
 import { Field } from '@/admin/shared/ui/field';
+import { Checkbox } from '@/admin/shared/ui/checkbox';
+import { Switch } from '@/admin/shared/ui/switch';
 import { formStyles as styles } from '@/admin/shared/ui/form-layout';
 import { DURATION_PRESETS, parsePrice, SERVICE_LIMITS, validateServiceForm } from '../model/service-form';
 import type { IServiceFormValues, ServiceFormErrors } from '../model/service-form-values';
@@ -105,14 +107,13 @@ export const ServiceForm: React.FC<IServiceFormProps> = ({
                                 <span className={styles.unit}>руб.</span>
                             </div>
                         </Field>
-                        <div className={`${styles.checkbox} ${styles.checkboxCenter}`}>
-                            <input id="isPriceFrom" type="checkbox" checked={values.isPriceFrom} onChange={(e) => update('isPriceFrom', e.target.checked)} />
-                            <label htmlFor="isPriceFrom">
+                        <div className={styles.checkboxCenter}>
+                            <Checkbox checked={values.isPriceFrom} onChange={(checked) => update('isPriceFrom', checked)}>
                                 Цена «от»
-                                <span className={styles.checkboxHint}>Итог зависит от объёма — на сайте «от {values.price || '…'} руб.»</span>
-                            </label>
+                            </Checkbox>
                         </div>
                     </div>
+                    {values.isPriceFrom && <p className={styles.note}>Итог зависит от объёма: на сайте будет «от {values.price || '…'} руб.»</p>}
                 </section>
 
                 <section className={styles.card}>
@@ -163,16 +164,12 @@ export const ServiceForm: React.FC<IServiceFormProps> = ({
                 <section className={styles.card}>
                     <h2 className={styles.cardTitle}>Длительность и запись</h2>
                     <p className={styles.cardHint}>Сколько времени занимает процедура — по ней строится расписание. Пациенты длительность не видят.</p>
-                    <label className={styles.toggle}>
-                        <input type="checkbox" checked={values.isOnlineBookable} onChange={(e) => update('isOnlineBookable', e.target.checked)} />
-                        <span className={styles.toggleTrack} aria-hidden="true" />
-                        <span>
-                            <strong>Онлайн-запись</strong>
-                            <span className={styles.toggleHint}>
-                                {values.isOnlineBookable ? 'Пациенты записываются на сайте сами' : 'Только по телефону (например, живая очередь)'}
-                            </span>
-                        </span>
-                    </label>
+                    <Switch
+                        checked={values.isOnlineBookable}
+                        onChange={(checked) => update('isOnlineBookable', checked)}
+                        title="Заявки с сайта"
+                        hint={values.isOnlineBookable ? 'Пациенты оставляют заявку на сайте' : 'Только по телефону (например, живая очередь)'}
+                    />
                     <Field
                         label="Минут"
                         htmlFor="durationMinutes"
@@ -212,16 +209,12 @@ export const ServiceForm: React.FC<IServiceFormProps> = ({
                 </section>
 
                 <section className={styles.card}>
-                    <label className={styles.toggle}>
-                        <input type="checkbox" checked={values.isActive} onChange={(e) => update('isActive', e.target.checked)} />
-                        <span className={styles.toggleTrack} aria-hidden="true" />
-                        <span>
-                            <strong>Показывать на сайте</strong>
-                            <span className={styles.toggleHint}>
-                                {values.isActive ? 'Услуга есть в каталоге и прайсе' : 'Скрыта: пациенты её не видят'}
-                            </span>
-                        </span>
-                    </label>
+                    <Switch
+                        checked={values.isActive}
+                        onChange={(checked) => update('isActive', checked)}
+                        title="Показывать на сайте"
+                        hint={values.isActive ? 'Услуга есть в каталоге и прайсе' : 'Скрыта: пациенты её не видят'}
+                    />
                     {direction && !direction.isActive && values.isActive && (
                         <p className={styles.note}>
                             Направление «{direction.title}» скрыто — услуга появится на сайте, когда его включат.

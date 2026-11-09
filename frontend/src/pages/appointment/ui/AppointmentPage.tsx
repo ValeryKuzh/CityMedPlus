@@ -1,22 +1,24 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { getMainPhone, useClinic } from '@/entities/clinic';
 import { catalogApi, searchServices } from '@/entities/catalog';
 import { doctorApi, getDoctorFullName } from '@/entities/doctor';
 import { BookableServiceRow } from '@/features/book-service';
-import { MAIN_PHONE, ROUTES, SITE_SECTIONS } from '@/shared/config';
+import { ROUTES, SITE_SECTIONS } from '@/shared/config';
 import { formatPhoneHref, pluralize, useAsyncData } from '@/shared/lib';
 import { Icon } from '@/shared/ui/icon';
 import { PageIntro } from '@/shared/ui/page-intro';
 import { SearchInput } from '@/shared/ui/search-input';
 import styles from './AppointmentPage.module.css';
 
-const HOW_TO = ['Нажмите «Записаться» у нужной услуги', 'Выберите специалиста и время', 'Администратор перезвонит и подтвердит запись'];
+const HOW_TO = ['Нажмите «Записаться» у нужной услуги', 'Позвоните или оставьте заявку с удобными датами', 'Администратор согласует время и запишет вас'];
 
 /**
- * Онлайн-запись в виде прайса: только услуги с онлайн-записью, запись раскрывается прямо в строке.
+ * Запись в виде прайса: услуги, на которые принимаем заявки с сайта; способы записи раскрываются прямо в строке.
  * ?serviceId=… — сразу открыть услугу; ?doctorId=… — пришли со страницы специалиста: только его услуги и он сам.
  */
 export const AppointmentPage: React.FC = () => {
+    const mainPhone = getMainPhone(useClinic());
     const [params, setParams] = useSearchParams();
     const serviceId = Number(params.get('serviceId')) || null;
     const doctorId = Number(params.get('doctorId')) || undefined;
@@ -29,7 +31,7 @@ export const AppointmentPage: React.FC = () => {
         doctorId ? doctorApi.getDoctorById(doctorId).catch(() => null) : Promise.resolve(null),
     );
 
-    // Только услуги с онлайн-записью; пришли со страницы специалиста — только его направления
+    // Только услуги, которые можно заказать через сайт; пришли со страницы специалиста — только его направления
     const bookable = useMemo(() => {
         const specialtyIds = doctor.data ? new Set(doctor.data.specialties.map((specialty) => specialty.id)) : null;
         return (priceList.data ?? [])
@@ -75,12 +77,12 @@ export const AppointmentPage: React.FC = () => {
         <>
             <PageIntro
                 title={SITE_SECTIONS.appointment.title}
-                lead="Выберите услугу и удобное время — администратор перезвонит и подтвердит запись."
+                lead="Выберите услугу и позвоните или оставьте заявку с удобными датами. Администратор согласует время и запишет вас."
                 icon={<Icon name="calendar" size={30} />}
                 aside={
-                    <a href={formatPhoneHref(MAIN_PHONE.number)} className="btn btn--ghost">
+                    <a href={formatPhoneHref(mainPhone.number)} className="btn btn--ghost">
                         <Icon name="phone" />
-                        {MAIN_PHONE.number}
+                        {mainPhone.number}
                     </a>
                 }
             />
@@ -148,7 +150,7 @@ export const AppointmentPage: React.FC = () => {
                         <p>
                             {filtered
                                 ? 'Ничего не нашли — попробуйте изменить запрос.'
-                                : 'Онлайн-запись на эти услуги пока недоступна — позвоните нам, и администратор запишет вас.'}
+                                : 'Заявки на эти услуги с сайта пока не принимаем. Позвоните нам, и администратор запишет вас.'}
                         </p>
                         {filtered && (
                             <button
@@ -200,8 +202,8 @@ export const AppointmentPage: React.FC = () => {
                 )}
 
                 <p className={styles.disclaimer}>
-                    Нет нужной услуги? Анализы и часть процедур записываем по телефону:{' '}
-                    <a href={formatPhoneHref(MAIN_PHONE.number)}>{MAIN_PHONE.number}</a>. Полный прайс — в разделе{' '}
+                    Нет нужной услуги? Анализы и часть процедур записываем только по телефону:{' '}
+                    <a href={formatPhoneHref(mainPhone.number)}>{mainPhone.number}</a>. Полный прайс — в разделе{' '}
                     <Link to={ROUTES.prices}>«{SITE_SECTIONS.prices.title}»</Link>.
                 </p>
             </div>

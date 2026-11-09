@@ -1,0 +1,12 @@
+.list {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.outro {
+    color: var(--c-muted);
+    font-size: 0.92rem;
+}

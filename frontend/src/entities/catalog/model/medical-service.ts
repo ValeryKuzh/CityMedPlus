@@ -12,7 +12,7 @@ export interface IMedicalService {
     isPriceFrom: boolean;
     /** Длительность в минутах — только для администрирования */
     durationMinutes?: number | null;
-    /** На услугу можно записаться онлайн (длительность задана) */
+    /** Услугу можно заказать через заявку на сайте (длительность задана) */
     isOnlineBookable?: boolean;
     /** Памятка пациенту: как подготовиться */
     preparation?: string | null;

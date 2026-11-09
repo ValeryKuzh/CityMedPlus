@@ -39,13 +39,15 @@ internal class SlotFinder
     /// false — для менеджера: любое свободное время начиная с текущего момента.
     /// </param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <param name="excludeAppointmentId">Запись, которую переносят: её время считается свободным.</param>
     public async Task<IReadOnlyList<PlannedSlot>> FindAsync(
         int durationMinutes,
         IReadOnlyCollection<int> doctorIds,
         DateOnly from,
         DateOnly to,
         bool patientMode,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        int? excludeAppointmentId = null)
     {
         var today = _clock.Today;
         if (from < today)
@@ -74,7 +76,7 @@ internal class SlotFinder
         }
 
         var busy = await _appointmentRepository.GetCollectionAsync(
-            new ActiveAppointmentsSpecification(doctorIds, rangeStart, rangeEnd), cancellationToken);
+            new ActiveAppointmentsSpecification(doctorIds, rangeStart, rangeEnd, excludeAppointmentId), cancellationToken);
 
         var earliest = patientMode ? _clock.Now.AddMinutes(_options.MinLeadMinutes) : _clock.Now;
         var step = patientMode ? _options.SlotStepMinutes : AdminStepMinutes;

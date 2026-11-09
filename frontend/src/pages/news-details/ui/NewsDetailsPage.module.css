@@ -1,0 +1,129 @@
+.page {
+    padding-top: 32px;
+    padding-bottom: 72px;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: var(--c-muted);
+    transition: color 0.2s ease;
+}
+
+.back:hover {
+    color: var(--c-teal-deep);
+}
+
+.back svg {
+    transition: transform 0.2s ease;
+}
+
+.back:hover svg {
+    transform: translateX(-3px);
+}
+
+.article {
+    max-width: 760px;
+    margin: 28px auto 0;
+}
+
+.date {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-teal-deep);
+}
+
+.title {
+    margin-top: 10px;
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.cover {
+    margin-top: 28px;
+    border-radius: var(--radius);
+}
+
+.article > :last-child {
+    margin-bottom: 0;
+}
+
+.bottomBack {
+    margin-top: 40px;
+}
+
+.state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 64px 24px;
+    margin-top: 28px;
+    border: 1px dashed var(--c-line);
+    border-radius: var(--radius-lg);
+    background: var(--c-surface);
+    text-align: center;
+}
+
+.stateTitle {
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.stateText {
+    max-width: 380px;
+    margin-bottom: 8px;
+    color: var(--c-muted);
+}
+
+.skeleton {
+    border-radius: 10px;
+    background: linear-gradient(90deg, #edf3f2 25%, #f7faf9 50%, #edf3f2 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonLine {
+    width: 30%;
+    height: 14px;
+}
+
+.skeletonTitle {
+    width: 80%;
+    height: 40px;
+    margin-top: 14px;
+}
+
+.skeletonCover {
+    aspect-ratio: 16 / 9;
+    margin-top: 28px;
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+@media (max-width: 640px) {
+    .page {
+        padding-top: 20px;
+        padding-bottom: 48px;
+    }
+
+    .article {
+        margin-top: 20px;
+    }
+
+    .cover {
+        margin-top: 20px;
+    }
+}

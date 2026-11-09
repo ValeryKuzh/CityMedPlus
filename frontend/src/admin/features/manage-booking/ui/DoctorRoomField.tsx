@@ -1,4 +1,5 @@
 import React from 'react';
+import { Checkbox } from '@/admin/shared/ui/checkbox';
 import { Field } from '@/admin/shared/ui/field';
 import type { IDoctorRoom } from '../model/doctor-room';
 import type { IRoom } from '../model/room';
@@ -26,7 +27,7 @@ export const DoctorRoomField: React.FC<IDoctorRoomFieldProps> = ({ rooms, curren
 
     return (
         <div className={styles.root}>
-            <Field label="Кабинет" htmlFor="doctor-room" hint="Новые смены в расписании сразу ставятся в этот кабинет">
+            <Field label="Кабинет" htmlFor="doctor-room" hint="Кабинет по умолчанию для новых смен">
                 <RoomSelect
                     id="doctor-room"
                     rooms={rooms}
@@ -42,15 +43,13 @@ export const DoctorRoomField: React.FC<IDoctorRoomFieldProps> = ({ rooms, curren
             )}
 
             {changed && (
-                <label className={styles.check}>
-                    <input type="checkbox" checked={value.moveFutureShifts} onChange={(e) => onChange({ ...value, moveFutureShifts: e.target.checked })} />
-                    <span>
-                        Перенести будущие смены в новый кабинет
-                        <span className={styles.hint}>
-                            Записанным пациентам стоит сообщить новый кабинет. Дни, когда новый кабинет занят, останутся в «{current.roomTitle}».
-                        </span>
-                    </span>
-                </label>
+                <Checkbox
+                    checked={value.moveFutureShifts}
+                    onChange={(checked) => onChange({ ...value, moveFutureShifts: checked })}
+                    hint={`Записанным пациентам стоит сообщить новый кабинет. Дни, когда новый кабинет занят, останутся в «${current.roomTitle}».`}
+                >
+                    Перенести будущие смены в новый кабинет
+                </Checkbox>
             )}
         </div>
     );

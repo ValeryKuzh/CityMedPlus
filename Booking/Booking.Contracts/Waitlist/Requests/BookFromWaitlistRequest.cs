@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Booking.Contracts.Waitlist.Requests;
 
-/// <summary>Записать пациента из листа ожидания на найденное время.</summary>
+/// <summary>Записать пациента по заявке на найденное время.</summary>
 public record BookFromWaitlistRequest
 {
     [Range(1, int.MaxValue)]

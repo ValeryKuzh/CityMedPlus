@@ -25,6 +25,12 @@ export const catalogAdminApi = {
         return response.data;
     },
 
+    /** Направления, которые ссылаются на специальность, включая скрытые. */
+    async getDirectionsBySpecialty(specialtyId: number): Promise<IDirection[]> {
+        const response = await client.get<IDirection[]>(`/directions/by-specialty/${specialtyId}`);
+        return response.data;
+    },
+
     async createDirection(request: IDirectionRequest): Promise<IDirectionDetails> {
         const response = await client.post<IDirectionDetails>('/directions', request);
         return response.data;

@@ -1,0 +1,43 @@
+.banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--c-green-soft);
+    font-weight: 600;
+    color: var(--c-green-deep);
+}
+
+.error {
+    background: #fbeceb;
+    color: #b23b33;
+}
+
+.text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.text a {
+    font-weight: 800;
+    text-decoration: underline;
+}
+
+.close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+}
+
+.close:hover {
+    background: rgba(0, 0, 0, 0.06);
+}

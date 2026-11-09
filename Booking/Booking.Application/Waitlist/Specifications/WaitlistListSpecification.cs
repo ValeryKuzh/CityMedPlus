@@ -4,7 +4,7 @@ using Shared.Persistence;
 
 namespace Booking.Application.Waitlist.Specifications;
 
-/// <summary>Лист ожидания: сначала давние заявки.</summary>
+/// <summary>Заявки: сначала давние заявки.</summary>
 internal class WaitlistListSpecification : BaseSpecification<DbWaitlistEntry>
 {
     private const int MaxRows = 500;

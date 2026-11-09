@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Booking.Contracts.Waitlist.Requests;
 
-/// <summary>Заявка в лист ожидания с сайта.</summary>
+/// <summary>Заявка на запись с сайта: пожелания по датам и времени, перезвонит администратор.</summary>
 public record JoinWaitlistRequest
 {
     [Range(1, int.MaxValue)]
@@ -14,6 +14,9 @@ public record JoinWaitlistRequest
     public required DateOnly DateFrom { get; init; }
 
     public required DateOnly DateTo { get; init; }
+
+    [EnumDataType(typeof(PreferredTime))]
+    public PreferredTime PreferredTime { get; init; }
 
     [Required(AllowEmptyStrings = false), StringLength(100)]
     public required string PatientName { get; init; }

@@ -11,4 +11,7 @@ public static class AppPolicies
 
     /// <summary>Управление учётными записями сотрудников. Только администратор.</summary>
     public const string UserManagement = "UserManagement";
+
+    /// <summary>Настройка клиники: врачи, услуги, кабинеты, контакты, страницы о центре и ДМС. Только администратор.</summary>
+    public const string ClinicSetup = "ClinicSetup";
 }

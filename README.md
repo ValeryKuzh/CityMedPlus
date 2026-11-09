@@ -7,9 +7,10 @@
 | Doctor API | врачи и специальности | `5000` (Swagger на `/`) |
 | Identity API | вход сотрудников, роли Administrator / Manager | `5001` (Swagger на `/`) |
 | Catalog API | направления, услуги и цены, прайс-лист | `5002` (Swagger на `/`) |
-| Booking API | расписание смен по кабинетам, онлайн-запись, лист ожидания | `5003` (Swagger на `/`) |
-| Doctor DB / Identity DB / Catalog DB / Booking DB | PostgreSQL 15 | `54320` / `54321` / `54322` / `54323` |
-| Storage | файлы (фото врачей) — MinIO, S3 API | `9000`, консоль `9001` |
+| Booking API | расписание смен по кабинетам, заявки с сайта, записи менеджеров | `5003` (Swagger на `/`) |
+| Content API | контакты клиники и новости (обложки лежат в хранилище) | `5004` (Swagger на `/`) |
+| Doctor DB / Identity DB / Catalog DB / Booking DB / Content DB | PostgreSQL 15 | `54320` / `54321` / `54322` / `54323` / `54324` |
+| Storage | файлы (фото врачей, обложки новостей) — MinIO, S3 API | `9000`, консоль `9001` |
 | frontend | сайт / админка | `3000` (`npm run dev`) / `3001` (`npm run dev:admin`) |
 
 ## Первый запуск
@@ -20,8 +21,9 @@ cp Doctor/.env.example Doctor/.env      # пароль БД врачей
 cp Identity/.env.example Identity/.env  # пароль БД Identity, email и пароль первого администратора
 cp Catalog/.env.example Catalog/.env    # пароль БД каталога услуг
 cp Booking/.env.example Booking/.env    # пароль БД записи на приём
+cp Content/.env.example Content/.env    # пароль БД контента сайта (контакты, новости), ключи хранилища
 cp Storage/.env.example Storage/.env    # логин и пароль администратора MinIO
-#   в Doctor/.env — STORAGE_ACCESS_KEY / STORAGE_SECRET_KEY (в разработке те же, что в Storage/.env)
+#   в Doctor/.env и Content/.env — STORAGE_ACCESS_KEY / STORAGE_SECRET_KEY (в разработке те же, что в Storage/.env)
 docker compose up -d --build
 ```
 
@@ -91,6 +93,8 @@ docker compose down -v       # удалить и данные БД
 
 Фото врача: `POST /api/doctors/{id}/photo` (multipart, поле `file`; JPEG/PNG/WebP до 5 МБ, формат проверяется
 по содержимому файла) и `DELETE /api/doctors/{id}/photo`. Старый файл при замене и удалении стирается из хранилища.
+Обложка новости: `POST /api/news/{id}/cover` и `DELETE /api/news/{id}/cover` (Content API), те же правила;
+файлы лежат под префиксом `news/`, фото врачей — под `doctors/`.
 
 Консоль MinIO — http://localhost:9001 (логин и пароль из `Storage/.env`). Официальные образы MinIO
 больше не публикуются, поэтому используется сборка от Chainguard, закреплённая по digest (см. `Storage/docker-compose.yaml`).
@@ -98,7 +102,7 @@ docker compose down -v       # удалить и данные БД
 ### Новая миграция
 
 ```bash
-cd Doctor/Doctor.Persistence          # или Identity/Identity.Persistence, Catalog/Catalog.Persistence, Booking/Booking.Persistence
+cd Doctor/Doctor.Persistence          # или Identity/Identity.Persistence, Catalog/Catalog.Persistence, Booking/Booking.Persistence, Content/Content.Persistence
 dotnet ef migrations add <Название>
 ```
 
@@ -111,7 +115,7 @@ dotnet ef migrations add <Название>
 REGISTRY=registry.example.com/citymedplus IMAGE_TAG=1.0.0 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml build
 REGISTRY=registry.example.com/citymedplus IMAGE_TAG=1.0.0 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml push
 
-# 2. На сервере: .env, Doctor/.env, Identity/.env, Catalog/.env, Booking/.env, Storage/.env с боевыми секретами (в .env те же REGISTRY и IMAGE_TAG), затем
+# 2. На сервере: .env, Doctor/.env, Identity/.env, Catalog/.env, Booking/.env, Content/.env, Storage/.env с боевыми секретами (в .env те же REGISTRY и IMAGE_TAG), затем
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml pull
 docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d
 ```
@@ -138,6 +142,7 @@ server {
     location /api/services   { proxy_pass http://127.0.0.1:5002; include proxy_params; }
     location /api/price-list { proxy_pass http://127.0.0.1:5002; include proxy_params; }
     location ~ ^/api/(rooms|shifts|slots|appointments|waitlist) { proxy_pass http://127.0.0.1:5003; include proxy_params; }
+    location ~ ^/api/(contacts|news) { proxy_pass http://127.0.0.1:5004; include proxy_params; }
     location /api/           { proxy_pass http://127.0.0.1:5000; include proxy_params; }
 }
 # Файлы из хранилища: STORAGE_PUBLIC_URL=https://citymedplus.by/media

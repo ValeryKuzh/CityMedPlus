@@ -6,7 +6,7 @@ export interface IServiceFormValues {
     price: string;
     isPriceFrom: boolean;
     durationMinutes: string;
-    /** Онлайн-запись на сайте; длительность тогда обязательна */
+    /** Заказ через заявку на сайте; длительность тогда обязательна */
     isOnlineBookable: boolean;
     preparation: string;
     sortOrder: string;

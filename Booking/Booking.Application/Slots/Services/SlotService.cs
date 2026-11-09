@@ -31,9 +31,9 @@ internal class SlotService : ISlotService
     public async Task<IReadOnlyList<SlotResponse>> GetAvailableAsync(GetSlotsRequest request, CancellationToken cancellationToken = default)
     {
         var service = await _catalog.GetServiceAsync(request.ServiceId, cancellationToken);
-        if (service is null || !service.IsOnlineBookable || service.DurationMinutes is null)
+        if (service is null || service.DurationMinutes is null)
         {
-            throw new ValidationException("serviceId", "На эту услугу нет онлайн-записи.");
+            throw new ValidationException("serviceId", "Услуга не найдена или у неё не указана длительность.");
         }
 
         if (service.SpecialtyId is null)

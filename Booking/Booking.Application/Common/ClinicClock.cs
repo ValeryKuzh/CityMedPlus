@@ -18,6 +18,9 @@ internal class ClinicClock : IClinicClock
 
     public DateTime Now => DateTime.SpecifyKind(TimeZoneInfo.ConvertTimeFromUtc(UtcNow, _timeZone), DateTimeKind.Unspecified);
 
+    public DateTime ToLocal(DateTime utc) =>
+        DateTime.SpecifyKind(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), _timeZone), DateTimeKind.Unspecified);
+
     public DateOnly Today => DateOnly.FromDateTime(Now);
 
     private static TimeZoneInfo ResolveTimeZone(string id)

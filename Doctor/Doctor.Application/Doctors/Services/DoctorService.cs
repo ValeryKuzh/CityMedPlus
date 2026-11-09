@@ -123,6 +123,7 @@ internal class DoctorService : IDoctorService
 
         var specialtyIds = await ValidateAsync(request, cancellationToken);
 
+        var previousPhotoUrl = doctor.PhotoUrl;
         Apply(doctor, request);
         doctor.IsActive = request.IsActive;
 
@@ -139,6 +140,12 @@ internal class DoctorService : IDoctorService
         }
 
         await _doctorRepository.SaveChangesAsync(cancellationToken);
+
+        // Прежний файл больше не нужен, если ссылку заменили или убрали
+        if (!string.Equals(previousPhotoUrl, doctor.PhotoUrl, StringComparison.Ordinal))
+        {
+            await _photoService.DeleteStoredFileAsync(previousPhotoUrl);
+        }
     }
 
     /// <inheritdoc />

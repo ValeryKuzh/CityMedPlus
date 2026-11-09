@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { ISpecialty } from '@/entities/doctor';
 import { Icon } from '@/shared/ui/icon';
 import { Field } from '@/admin/shared/ui/field';
+import { Switch } from '@/admin/shared/ui/switch';
 import { DOCTOR_LIMITS, QUALIFICATION_OPTIONS, validateDoctorForm } from '../model/doctor-form';
 import type { DoctorFormErrors, DoctorFormField } from '../model/doctor-form-field';
 import type { IDoctorFormValues } from '../model/doctor-form-values';
@@ -128,7 +129,7 @@ export const DoctorForm: React.FC<IDoctorFormProps> = ({
 
                 <section className={styles.card}>
                     <h2 className={styles.cardTitle}>Направления</h2>
-                    <p className={styles.cardHint}>Специалист появится на страницах этих направлений и в фильтре каталога специалистов. Список направлений — в разделе <Link to="/services">«Услуги и цены»</Link>.</p>
+                    <p className={styles.cardHint}>Направления специалиста. Список направлений — в разделе <Link to="/services">«Услуги и цены»</Link>.</p>
                     {specialties.length === 0 ? (
                         <p className={styles.empty}>Направлений пока нет — создайте их в разделе «Услуги и цены».</p>
                     ) : (
@@ -190,16 +191,12 @@ export const DoctorForm: React.FC<IDoctorFormProps> = ({
 
                 {!isNew && (
                     <section className={styles.card}>
-                        <label className={styles.toggle}>
-                            <input type="checkbox" checked={values.isActive} onChange={(e) => update('isActive', e.target.checked)} />
-                            <span className={styles.toggleTrack} aria-hidden="true" />
-                            <span>
-                                <strong>Показывать на сайте</strong>
-                                <span className={styles.toggleHint}>
-                                    {values.isActive ? 'Специалист виден в каталоге' : 'Скрыт: пациенты его не видят'}
-                                </span>
-                            </span>
-                        </label>
+                        <Switch
+                            checked={values.isActive}
+                            onChange={(checked) => update('isActive', checked)}
+                            title="Показывать на сайте"
+                            hint={values.isActive ? 'Специалист виден в каталоге' : 'Скрыт: пациенты его не видят'}
+                        />
                     </section>
                 )}
 

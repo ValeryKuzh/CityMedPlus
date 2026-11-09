@@ -9,7 +9,7 @@ using Shared.Persistence;
 
 namespace Booking.Application.Waitlist.Services;
 
-/// <summary>Подбор свободного времени для заявок из листа ожидания.</summary>
+/// <summary>Подбор свободного времени для заявок пациентов.</summary>
 internal class WaitlistMatcher
 {
     private readonly IRepository<DbWaitlistEntry> _entryRepository;
@@ -50,7 +50,8 @@ internal class WaitlistMatcher
             service.DurationMinutes.Value, doctors.Select(d => d.Id).ToList(), from, to, patientMode: true, cancellationToken);
 
         var names = doctors.ToDictionary(d => d.Id, d => d.FullName);
-        // Сначала время встык к записям (в каждом свободном окне оно есть) — так лист ожидания тоже уплотняет расписание
+        slots = slots.Where(s => entry.PreferredTime.Fits(s.StartAt)).ToList();
+        // Сначала время встык к записям (в каждом свободном окне оно есть) — так подбор для заявок тоже уплотняет расписание
         return slots.OrderByDescending(s => s.IsRecommended).ThenBy(s => s.StartAt).Take(limit).OrderBy(s => s.StartAt).Select(s => new SlotResponse
         {
             DoctorId = s.DoctorId,
@@ -89,7 +90,10 @@ internal class WaitlistMatcher
     }
 
     /// <summary>Заявка в ответ API с подобранным временем.</summary>
-    public static WaitlistEntryResponse ToResponse(DbWaitlistEntry entry, IReadOnlyList<SlotResponse> matches) => new()
+    public static WaitlistEntryResponse ToResponse(
+        DbWaitlistEntry entry,
+        IReadOnlyList<SlotResponse> matches,
+        WaitlistAppointmentResponse? appointment = null) => new()
     {
         Id = entry.Id,
         ServiceId = entry.ServiceId,
@@ -98,12 +102,14 @@ internal class WaitlistMatcher
         DoctorName = entry.DoctorName,
         DateFrom = entry.DateFrom,
         DateTo = entry.DateTo,
+        PreferredTime = (PreferredTime)(int)entry.PreferredTime,
         PatientName = entry.PatientName,
         PatientPhone = entry.PatientPhone,
         Comment = entry.Comment,
         Status = (WaitlistStatus)(int)entry.Status,
         CreatedAt = entry.CreatedAt,
         AppointmentId = entry.AppointmentId,
+        Appointment = appointment,
         Matches = matches,
     };
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { locationTitle } from '../lib/location-title';
+import { useLocationTitle } from '../lib/use-location-title';
 import type { IRoom } from '../model/room';
 
 interface IRoomSelectProps {
@@ -16,6 +16,7 @@ interface IRoomSelectProps {
 
 /** Кабинеты, сгруппированные по помещениям; выключенные не предлагаются. */
 export const RoomSelect: React.FC<IRoomSelectProps> = ({ id, rooms, value, onChange, placeholder, keepRoomId, invalid = false }) => {
+    const locationTitle = useLocationTitle();
     const available = rooms.filter((room) => room.isActive || room.id === keepRoomId);
     const locations = [...new Set(available.map((room) => room.locationId))];
 

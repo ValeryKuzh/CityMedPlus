@@ -6,4 +6,4 @@ export { pluralize } from './pluralize';
 export { useAsyncData } from './use-async-data';
 export { useDebouncedValue } from './use-debounced-value';
 export { useActiveSection } from './use-active-section';
-export { addDays, clinicToday, datePart, formatDayLong, formatDayMonth, formatWeekdayShort, minutesOfDay, startOfWeek, timePart } from './clinic-date';
+export { CLINIC_TIME_ZONE, addDays, clinicNow, clinicToday, datePart, formatDayLong, formatDayMonth, formatWeekdayShort, minutesOfDay, startOfWeek, timePart } from './clinic-date';

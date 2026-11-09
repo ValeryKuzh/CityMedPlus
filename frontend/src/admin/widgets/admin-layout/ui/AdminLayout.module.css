@@ -157,12 +157,10 @@ a.navItemActive:hover {
 }
 
 .userName {
-    overflow: hidden;
     font-size: 0.92rem;
     font-weight: 700;
     color: #fff;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .userRole {
@@ -193,8 +191,7 @@ a.navItemActive:hover {
 }
 
 .main {
-    max-width: 1280px;
-    padding: 36px 40px 64px;
+    padding: 32px clamp(20px, 3vw, 56px) 64px;
 }
 
 .mobileBar {

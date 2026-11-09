@@ -42,12 +42,16 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--c-teal-deep);
+    overflow-wrap: anywhere;
 }
 
 .name {
+    margin-top: auto;
+    padding-top: 10px;
     font-size: 1.02rem;
     line-height: 1.35;
     color: var(--c-muted);
+    overflow-wrap: anywhere;
 }
 
 .surname {

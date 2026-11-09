@@ -43,12 +43,79 @@ textarea.admin-input {
 }
 
 select.admin-input {
+    padding-right: 42px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b706e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+    background-position: right 14px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
     cursor: pointer;
+    appearance: none;
+    text-overflow: ellipsis;
+}
+
+select.admin-input:disabled {
+    background-color: #f3f6f5;
+    cursor: not-allowed;
+}
+
+/* Фильтры в панелях: ширина по самому длинному значению, но не шире строки */
+.admin-input--fit {
+    width: auto;
+    min-width: 200px;
+    max-width: 100%;
+    field-sizing: content;
+}
+
+/* Кнопки: плотнее, чем на сайте, без «прыжка» при наведении, с понятным фокусом */
+.btn {
+    min-height: 44px;
+    padding: 0 22px;
+    gap: 8px;
+    line-height: 1.2;
+}
+
+.btn:hover {
+    transform: none;
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.btn:focus-visible {
+    outline: 3px solid rgba(48, 181, 173, 0.45);
+    outline-offset: 2px;
+}
+
+.btn--sm {
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: 0.875rem;
+}
+
+.btn--accent,
+.btn--primary {
+    box-shadow: 0 1px 2px rgba(14, 79, 75, 0.2), 0 4px 12px rgba(14, 79, 75, 0.12);
+}
+
+.btn--accent:hover,
+.btn--primary:hover {
+    box-shadow: 0 2px 4px rgba(14, 79, 75, 0.2), 0 8px 18px rgba(14, 79, 75, 0.16);
+}
+
+.btn--ghost {
+    border-color: #b9c9c6;
+    background: var(--c-surface);
+}
+
+.btn--ghost:hover {
+    border-color: var(--c-teal-deep);
+    background: var(--c-teal-soft);
 }
 
 /* Кнопка-предупреждение (скрыть, выйти) — нейтральная, без «опасного» красного там, где действие обратимо */
 .btn--danger {
-    background: transparent;
+    background: var(--c-surface);
     color: #b23b33;
     border-color: rgba(178, 59, 51, 0.3);
 }

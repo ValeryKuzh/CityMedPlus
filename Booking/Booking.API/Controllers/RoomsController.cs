@@ -47,6 +47,7 @@ public class RoomsController : ControllerBase
     /// <summary>Добавляет кабинет.</summary>
     /// <response code="409">В помещении уже есть кабинет с таким названием.</response>
     [HttpPost]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(RoomResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -61,6 +62,7 @@ public class RoomsController : ControllerBase
     /// <response code="404">Кабинет не найден.</response>
     /// <response code="409">В помещении уже есть кабинет с таким названием.</response>
     [HttpPut("{id:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(RoomResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -76,6 +78,7 @@ public class RoomsController : ControllerBase
     /// <response code="404">Кабинет не найден.</response>
     /// <response code="409">Кабинет есть в расписании.</response>
     [HttpDelete("{id:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
@@ -102,6 +105,7 @@ public class RoomsController : ControllerBase
     /// <summary>Закрепляет кабинет за специалистом; по желанию переносит туда его будущие смены.</summary>
     /// <response code="400">Специалист или кабинет не найден, кабинет выключен.</response>
     [HttpPut("assignments/{doctorId:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(DoctorRoomChangeResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -110,6 +114,7 @@ public class RoomsController : ControllerBase
 
     /// <summary>Открепляет кабинет; смены остаются как есть.</summary>
     [HttpDelete("assignments/{doctorId:int:min(1)}")]
+    [Authorize(Policy = AppPolicies.ClinicSetup)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Unassign(int doctorId, CancellationToken cancellationToken)
     {

@@ -22,7 +22,7 @@ interface IServicePriceRowProps {
     id?: string;
 }
 
-/** Строка прайса: название, длительность, памятка по подготовке, цена и запись, если она есть онлайн. */
+/** Строка прайса: название, длительность, памятка по подготовке, цена и кнопка заявки, если услугу можно заказать через сайт. */
 export const ServicePriceRow: React.FC<IServicePriceRowProps> = ({ service, showDirection = false, action, expanded = false, children, id }) => (
     <li id={id} className={`${styles.row} ${expanded ? styles.rowExpanded : ''}`}>
         <div className={styles.head}>

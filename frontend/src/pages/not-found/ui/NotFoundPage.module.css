@@ -1,0 +1,25 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: 80px;
+    padding-bottom: 80px;
+}
+
+.code {
+    margin: 0;
+    color: var(--c-teal-deep);
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.title {
+    margin: 0;
+}
+
+.text {
+    margin: 0 0 8px;
+    color: var(--c-muted);
+}

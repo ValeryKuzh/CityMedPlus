@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MAIN_PHONE, type ClinicInfo } from '@/shared/config';
+import { getMainPhone } from '@/entities/clinic';
+import type { ClinicInfo } from '@/shared/config';
 import { formatPhoneHref } from '@/shared/lib';
 import { BrandIcon } from '@/shared/ui/brand-icon';
 import { Icon } from '@/shared/ui/icon';
@@ -36,7 +37,7 @@ export const QuickContact: React.FC<IQuickContactProps> = ({ clinic }) => {
     }, [open]);
 
     const actions: IContactAction[] = [
-        { key: 'phone', label: 'Позвонить', href: formatPhoneHref(MAIN_PHONE.number), icon: 'phone', external: false },
+        { key: 'phone', label: 'Позвонить', href: formatPhoneHref(getMainPhone(clinic).number), icon: 'phone', external: false },
         ...clinic.socials.map((social) => ({
             key: social.network,
             label: social.label,

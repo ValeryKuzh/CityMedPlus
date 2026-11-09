@@ -3,7 +3,8 @@ using Booking.Domain.Enums;
 namespace Booking.Domain.Entities;
 
 /// <summary>
-/// Заявка в лист ожидания: пациент ждёт, что на услугу освободится время в нужные даты.
+/// Заявка пациента: он оставил телефон и пожелания по датам и времени. Администратор перезванивает,
+/// согласует запись или оставляет пациента в брони, пока не освободится подходящее время.
 /// </summary>
 public class DbWaitlistEntry
 {
@@ -22,6 +23,8 @@ public class DbWaitlistEntry
 
     public DateOnly DateTo { get; set; }
 
+    public DbPreferredTime PreferredTime { get; set; }
+
     public string PatientName { get; set; } = null!;
 
     public string PatientPhone { get; set; } = null!;
@@ -35,6 +38,6 @@ public class DbWaitlistEntry
     /// <summary>Когда создана (UTC).</summary>
     public DateTime CreatedAt { get; set; }
 
-    /// <summary>Запись, на которую пациента перевели из листа ожидания.</summary>
+    /// <summary>Запись, которую оформили по этой заявке.</summary>
     public int? AppointmentId { get; set; }
 }

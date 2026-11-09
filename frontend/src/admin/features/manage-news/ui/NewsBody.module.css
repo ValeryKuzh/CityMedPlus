@@ -1,0 +1,26 @@
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.body h3 {
+    margin-top: 6px;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.body p {
+    white-space: pre-line;
+}
+
+.body ul {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.body li + li {
+    margin-top: 4px;
+}

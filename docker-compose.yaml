@@ -27,3 +27,6 @@ include:
     env_file: [ .env, Content/.env ]
   - path: Storage/docker-compose.yaml
     env_file: [ .env, Storage/.env ]
+  # Сайт и админка (Caddy): ходят к API по именам сервисов в docker-сети
+  - path: frontend/docker-compose.yaml
+    env_file: [ .env ]

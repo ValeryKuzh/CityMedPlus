@@ -1,0 +1,64 @@
+﻿{
+	admin off
+	auto_https off
+}
+
+(api) {
+	@identity path /api/auth /api/auth/* /api/users /api/users/*
+	handle @identity {
+		reverse_proxy identity-api:8080
+	}
+	@doctor path /api/doctors /api/doctors/* /api/specialties /api/specialties/*
+	handle @doctor {
+		reverse_proxy doctor-api:8080
+	}
+	@catalog path /api/directions /api/directions/* /api/services /api/services/* /api/price-list
+	handle @catalog {
+		reverse_proxy catalog-api:8080
+	}
+	@content path /api/contacts /api/pages /api/pages/* /api/news /api/news/*
+	handle @content {
+		reverse_proxy content-api:8080
+	}
+	@booking path /api/availability /api/waitlist /api/waitlist/* /api/appointments /api/appointments/* /api/references /api/references/* /api/rooms /api/rooms/* /api/shifts /api/shifts/* /api/slots /api/slots/* /api/analytics /api/analytics/*
+	handle @booking {
+		reverse_proxy booking-api:8080
+	}
+	handle /api/* {
+		respond 404
+	}
+}
+
+:8080 {
+	request_body {
+		max_size 6MB
+	}
+	import api
+
+	handle_path /media/* {
+		reverse_proxy storage:9000 {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	@admin path /admin /admin/*
+	handle @admin {
+		uri strip_prefix /admin
+		root * /srv/admin
+		try_files {path} /index.html
+		file_server
+	}
+
+	@siteAssets path /assets/*
+	handle @siteAssets {
+		root * /srv/site
+		file_server
+		header Cache-Control "public, max-age=31536000, immutable"
+	}
+
+	handle {
+		root * /srv/site
+		try_files {path} /index.html
+		file_server
+	}
+}

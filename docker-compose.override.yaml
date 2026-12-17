@@ -1,12 +1,12 @@
-# Настройки для разработки. Docker Compose подключает этот файл автоматически
-# к docker-compose.yaml при обычном `docker compose ...` (без -f).
+﻿# РќР°СЃС‚СЂРѕР№РєРё РґР»СЏ СЂР°Р·СЂР°Р±РѕС‚РєРё. Docker Compose РїРѕРґРєР»СЋС‡Р°РµС‚ СЌС‚РѕС‚ С„Р°Р№Р» Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё
+# Рє docker-compose.yaml РїСЂРё РѕР±С‹С‡РЅРѕРј `docker compose ...` (Р±РµР· -f).
 #
-#   docker compose up -d --build                    — всё в контейнерах
-#   docker compose up -d doctor-db identity-db storage  — только БД и хранилище; сервисы запускаются из IDE (dotnet run)
+#   docker compose up -d --build                    вЂ” РІСЃС‘ РІ РєРѕРЅС‚РµР№РЅРµСЂР°С…
+#   docker compose up -d doctor-db identity-db storage  вЂ” С‚РѕР»СЊРєРѕ Р‘Р” Рё С…СЂР°РЅРёР»РёС‰Рµ; СЃРµСЂРІРёСЃС‹ Р·Р°РїСѓСЃРєР°СЋС‚СЃСЏ РёР· IDE (dotnet run)
 
 x-dev-api-environment: &dev-api-environment
   ASPNETCORE_ENVIRONMENT: Development
-  # 3000 — сайт (npm run dev), 3001 — админка (npm run dev:admin)
+  # 3000 вЂ” СЃР°Р№С‚ (npm run dev), 3001 вЂ” Р°РґРјРёРЅРєР° (npm run dev:admin)
   CorsSettings__AllowedOrigins: http://localhost:3000;http://127.0.0.1:3000;http://localhost:3001;http://127.0.0.1:3001
 
 services:
@@ -20,12 +20,12 @@ services:
 
   doctor-api:
     ports:
-      # 5000 — адрес, на который по умолчанию ходит фронтенд (frontend/src/shared/config/env.ts)
+      # 5000 вЂ” Р°РґСЂРµСЃ, РЅР° РєРѕС‚РѕСЂС‹Р№ РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ С…РѕРґРёС‚ С„СЂРѕРЅС‚РµРЅРґ (frontend/src/shared/config/env.ts)
       - "${DOCTOR_API_PORT:-5000}:8080"
     environment:
       <<: *dev-api-environment
       Database__SeedDemoData: "true"
-      # Фото открываются в браузере напрямую из MinIO; бакет создаётся сам при старте
+      # Р¤РѕС‚Рѕ РѕС‚РєСЂС‹РІР°СЋС‚СЃСЏ РІ Р±СЂР°СѓР·РµСЂРµ РЅР°РїСЂСЏРјСѓСЋ РёР· MinIO; Р±Р°РєРµС‚ СЃРѕР·РґР°С‘С‚СЃСЏ СЃР°Рј РїСЂРё СЃС‚Р°СЂС‚Рµ
       Storage__PublicBaseUrl: http://localhost:${STORAGE_PORT:-9000}
       Storage__InitializeBucket: "true"
 
@@ -67,12 +67,14 @@ services:
     environment:
       <<: *dev-api-environment
       Database__SeedDemoData: "true"
-      # Обложки новостей открываются в браузере напрямую из MinIO; бакет создаётся сам при старте
+      # РћР±Р»РѕР¶РєРё РЅРѕРІРѕСЃС‚РµР№ РѕС‚РєСЂС‹РІР°СЋС‚СЃСЏ РІ Р±СЂР°СѓР·РµСЂРµ РЅР°РїСЂСЏРјСѓСЋ РёР· MinIO; Р±Р°РєРµС‚ СЃРѕР·РґР°С‘С‚СЃСЏ СЃР°Рј РїСЂРё СЃС‚Р°СЂС‚Рµ
       Storage__PublicBaseUrl: http://localhost:${STORAGE_PORT:-9000}
       Storage__InitializeBucket: "true"
 
   storage:
     ports:
-      # 9000 — S3 API (файлы по прямым ссылкам), 9001 — веб-консоль MinIO (логин и пароль из Storage/.env)
+      # 9000 вЂ” S3 API (С„Р°Р№Р»С‹ РїРѕ РїСЂСЏРјС‹Рј СЃСЃС‹Р»РєР°Рј), 9001 вЂ” РІРµР±-РєРѕРЅСЃРѕР»СЊ MinIO (Р»РѕРіРёРЅ Рё РїР°СЂРѕР»СЊ РёР· Storage/.env)
       - "${STORAGE_PORT:-9000}:9000"
       - "${STORAGE_CONSOLE_PORT:-9001}:9001"
+
+

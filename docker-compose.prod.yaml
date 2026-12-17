@@ -1,18 +1,18 @@
-# Настройки для продакшена. Подключается явно (docker-compose.override.yaml при этом НЕ подключается):
+﻿# РќР°СЃС‚СЂРѕР№РєРё РґР»СЏ РїСЂРѕРґР°РєС€РµРЅР°. РџРѕРґРєР»СЋС‡Р°РµС‚СЃСЏ СЏРІРЅРѕ (docker-compose.override.yaml РїСЂРё СЌС‚РѕРј РќР• РїРѕРґРєР»СЋС‡Р°РµС‚СЃСЏ):
 #
-#   docker compose -f docker-compose.yaml -f docker-compose.prod.yaml pull     # образы из registry (REGISTRY, IMAGE_TAG в .env)
+#   docker compose -f docker-compose.yaml -f docker-compose.prod.yaml pull     # РѕР±СЂР°Р·С‹ РёР· registry (REGISTRY, IMAGE_TAG РІ .env)
 #   docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d
 #
-# Предполагается обратный прокси на этом же сервере (nginx / Caddy / Traefik), который
-# завершает HTTPS и проксирует запросы на 127.0.0.1:<порт API>. Базы данных наружу не публикуются.
+# РџСЂРµРґРїРѕР»Р°РіР°РµС‚СЃСЏ РѕР±СЂР°С‚РЅС‹Р№ РїСЂРѕРєСЃРё РЅР° СЌС‚РѕРј Р¶Рµ СЃРµСЂРІРµСЂРµ (nginx / Caddy / Traefik), РєРѕС‚РѕСЂС‹Р№
+# Р·Р°РІРµСЂС€Р°РµС‚ HTTPS Рё РїСЂРѕРєСЃРёСЂСѓРµС‚ Р·Р°РїСЂРѕСЃС‹ РЅР° 127.0.0.1:<РїРѕСЂС‚ API>. Р‘Р°Р·С‹ РґР°РЅРЅС‹С… РЅР°СЂСѓР¶Сѓ РЅРµ РїСѓР±Р»РёРєСѓСЋС‚СЃСЏ.
 
 x-prod-api-environment: &prod-api-environment
   ASPNETCORE_ENVIRONMENT: Production
-  # Доверять X-Forwarded-For / X-Forwarded-Proto от прокси (реальные IP клиентов и https)
+  # Р”РѕРІРµСЂСЏС‚СЊ X-Forwarded-For / X-Forwarded-Proto РѕС‚ РїСЂРѕРєСЃРё (СЂРµР°Р»СЊРЅС‹Рµ IP РєР»РёРµРЅС‚РѕРІ Рё https)
   ForwardedHeaders__Enabled: "true"
-  # Логи в JSON — для сбора в Loki / ELK / облачный логгер
+  # Р›РѕРіРё РІ JSON вЂ” РґР»СЏ СЃР±РѕСЂР° РІ Loki / ELK / РѕР±Р»Р°С‡РЅС‹Р№ Р»РѕРіРіРµСЂ
   Logging__Console__FormatterName: json
-  # Без текста каждого SQL-запроса (EF пишет их на уровне Information)
+  # Р‘РµР· С‚РµРєСЃС‚Р° РєР°Р¶РґРѕРіРѕ SQL-Р·Р°РїСЂРѕСЃР° (EF РїРёС€РµС‚ РёС… РЅР° СѓСЂРѕРІРЅРµ Information)
   Logging__LogLevel__Microsoft.EntityFrameworkCore: Warning
 
 x-prod-api: &prod-api
@@ -26,7 +26,7 @@ services:
   doctor-api:
     <<: *prod-api
     ports:
-      # Только локально — снаружи сервис доступен через обратный прокси
+      # РўРѕР»СЊРєРѕ Р»РѕРєР°Р»СЊРЅРѕ вЂ” СЃРЅР°СЂСѓР¶Рё СЃРµСЂРІРёСЃ РґРѕСЃС‚СѓРїРµРЅ С‡РµСЂРµР· РѕР±СЂР°С‚РЅС‹Р№ РїСЂРѕРєСЃРё
       - "127.0.0.1:${DOCTOR_API_PORT:-5000}:8080"
     environment:
       <<: *prod-api-environment
@@ -62,11 +62,8 @@ services:
   storage:
     <<: *prod-api
     ports:
-      # Только локально: прокси отдаёт файлы по STORAGE_PUBLIC_URL, например location /media/ → 127.0.0.1:9000/.
-      # Консоль MinIO (9001) наружу не публикуется — при необходимости через SSH-туннель.
+      # РўРѕР»СЊРєРѕ Р»РѕРєР°Р»СЊРЅРѕ: РїСЂРѕРєСЃРё РѕС‚РґР°С‘С‚ С„Р°Р№Р»С‹ РїРѕ STORAGE_PUBLIC_URL, РЅР°РїСЂРёРјРµСЂ location /media/ в†’ 127.0.0.1:9000/.
+      # РљРѕРЅСЃРѕР»СЊ MinIO (9001) РЅР°СЂСѓР¶Сѓ РЅРµ РїСѓР±Р»РёРєСѓРµС‚СЃСЏ вЂ” РїСЂРё РЅРµРѕР±С…РѕРґРёРјРѕСЃС‚Рё С‡РµСЂРµР· SSH-С‚СѓРЅРЅРµР»СЊ.
       - "127.0.0.1:${STORAGE_PORT:-9000}:9000"
 
-  web:
-    <<: *prod-api
-    ports:
-      - "127.0.0.1:8080:8080"
+

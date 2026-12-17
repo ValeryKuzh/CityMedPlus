@@ -1,0 +1,26 @@
+﻿# Public site + admin panel (Caddy). Included from root docker-compose.yaml.
+# Port 8080 serves: site (/), admin (/admin/), /api/* proxy, /media/* proxy.
+# In production host nginx terminates SSL and proxies to 127.0.0.1:8080.
+
+services:
+  web:
+    container_name: citymedplus_web
+    image: ${REGISTRY:-citymedplus}/web:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      args:
+        SITE_URL: ${WEB_SITE_URL:-http://localhost:8080}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    depends_on:
+      doctor-api:
+        condition: service_healthy
+      identity-api:
+        condition: service_healthy
+      catalog-api:
+        condition: service_healthy
+      booking-api:
+        condition: service_healthy
+      content-api:
+        condition: service_healthy

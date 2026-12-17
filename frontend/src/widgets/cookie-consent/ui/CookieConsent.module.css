@@ -1,0 +1,45 @@
+.banner {
+    position: fixed;
+    left: var(--gutter);
+    bottom: var(--gutter);
+    z-index: 60;
+    display: grid;
+    gap: 14px;
+    width: min(460px, calc(100vw - 2 * var(--gutter)));
+    padding: 18px 20px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-md);
+}
+
+.text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--c-ink);
+}
+
+.link {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 480px) {
+    .banner {
+        left: 12px;
+        bottom: 84px;
+        width: calc(100vw - 24px);
+    }
+
+    .actions > * {
+        flex: 1 1 100%;
+    }
+}

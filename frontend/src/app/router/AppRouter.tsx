@@ -14,6 +14,7 @@ import { PricesPage } from '@/pages/prices';
 import { NewsPage } from '@/pages/news';
 import { NotFoundPage } from '@/pages/not-found';
 import { NewsDetailsPage } from '@/pages/news-details';
+import { PrivacyPage } from '@/pages/privacy';
 import { MainLayout } from '../layouts/MainLayout';
 
 export const AppRouter: React.FC = () => (
@@ -32,6 +33,7 @@ export const AppRouter: React.FC = () => (
             <Route path={ROUTES.news} element={<NewsPage />} />
             <Route path={`${ROUTES.news}/:id`} element={<NewsDetailsPage />} />
             <Route path={ROUTES.contacts} element={<ContactsPage />} />
+            <Route path={ROUTES.privacy} element={<PrivacyPage />} />
             <Route path="*" element={<NotFoundPage />} />
         </Route>
     </Routes>

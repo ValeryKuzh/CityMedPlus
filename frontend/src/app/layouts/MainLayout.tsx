@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useClinic } from '@/entities/clinic';
 import { Header } from '@/widgets/header';
 import { Footer } from '@/widgets/footer';
+import { CookieConsent } from '@/widgets/cookie-consent';
 import { QuickContact } from '@/widgets/quick-contact';
 import styles from './MainLayout.module.css';
 
@@ -32,6 +33,7 @@ export const MainLayout: React.FC = () => {
             </main>
             <Footer clinic={clinic} />
             <QuickContact clinic={clinic} />
+            <CookieConsent />
         </div>
     );
 };

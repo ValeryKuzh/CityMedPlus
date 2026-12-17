@@ -9,4 +9,5 @@ export const ROUTES = {
     about: '/about',
     news: '/news',
     contacts: '/contacts',
+    privacy: '/privacy',
 } as const;
